@@ -37,12 +37,21 @@ sealed interface AppRoute {
 }
 
 @Composable
-fun SanaieGuideApp() {
+fun SanaieGuideApp(hostActivity: androidx.activity.ComponentActivity? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember { UserPreferences(context) }
 
     var darkTheme by remember { mutableStateOf(prefs.isDarkTheme()) }
+
+    androidx.compose.runtime.SideEffect {
+        hostActivity?.window?.let { window ->
+            val controller = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+            // TopAppBar is dark (Navy in light mode, #141518 in dark mode), so always use white status bar icons.
+            controller.isAppearanceLightStatusBars = false
+            controller.isAppearanceLightNavigationBars = !darkTheme
+        }
+    }
     var favoriteIds by remember { mutableStateOf(prefs.getFavorites()) }
     var recentIds by remember { mutableStateOf(prefs.getRecentIds()) }
     var searchQuery by remember { mutableStateOf("") }

@@ -65,9 +65,9 @@ fun TradeFormulasScreen(
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
+                    containerColor = com.sanaie.guide.ui.theme.topBarContainerColor(),
+                    titleContentColor = com.sanaie.guide.ui.theme.topBarContentColor(),
+                    navigationIconContentColor = com.sanaie.guide.ui.theme.topBarContentColor()
                 ),
                 navigationIcon = {
                     IconButton(onClick = onBack) {

@@ -141,10 +141,10 @@ fun FormulaCalculatorScreen(
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
-                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary
+                    containerColor = com.sanaie.guide.ui.theme.topBarContainerColor(),
+                    titleContentColor = com.sanaie.guide.ui.theme.topBarContentColor(),
+                    navigationIconContentColor = com.sanaie.guide.ui.theme.topBarContentColor(),
+                    actionIconContentColor = com.sanaie.guide.ui.theme.topBarContentColor()
                 ),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -165,7 +165,7 @@ fun FormulaCalculatorScreen(
                         Icon(
                             imageVector = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarOutline,
                             contentDescription = if (isFavorite) "إزالة من المفضلة" else "إضافة للمفضلة",
-                            tint = if (isFavorite) Color(0xFFFBBF24) else MaterialTheme.colorScheme.onPrimary
+                            tint = if (isFavorite) Color(0xFFFBBF24) else com.sanaie.guide.ui.theme.topBarContentColor()
                         )
                     }
                 }
@@ -352,8 +352,11 @@ fun FormulaCalculatorScreen(
             when (val currentOutput = output) {
                 is CalculationOutput.Error -> {
                     Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        shape = RoundedCornerShape(18.dp),
                         color = MaterialTheme.colorScheme.errorContainer,
                         shadowElevation = 6.dp,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f))
@@ -361,7 +364,6 @@ fun FormulaCalculatorScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .navigationBarsPadding()
                                 .padding(horizontal = 16.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -429,12 +431,12 @@ private fun CompactNumberField(
     modifier: Modifier = Modifier
 ) {
     var focused by remember { mutableStateOf(false) }
-    val borderColor = if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+    val borderColor = if (focused) MaterialTheme.colorScheme.primary else Color(0xFFCBD5E1)
     val borderWidth = if (focused) 1.5.dp else 1.dp
 
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(3.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(
             text = field.label,
@@ -446,9 +448,9 @@ private fun CompactNumberField(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(44.dp)
+                .height(48.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(MaterialTheme.colorScheme.background.copy(alpha = 0.55f))
+                .background(com.sanaie.guide.ui.theme.NumberFieldSurface)
                 .border(borderWidth, borderColor, RoundedCornerShape(10.dp))
                 .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -461,7 +463,7 @@ private fun CompactNumberField(
                     Text(
                         text = field.hint,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                        color = Color(0xFF64748B),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -475,12 +477,12 @@ private fun CompactNumberField(
                             .fillMaxWidth()
                             .onFocusChanged { focused = it.isFocused },
                         textStyle = TextStyle(
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            color = Color.Black,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Start
                         ),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        cursorBrush = SolidColor(com.sanaie.guide.ui.theme.BrandNavy),
                         keyboardOptions = KeyboardOptions(
                             keyboardType = if (field.isInteger) KeyboardType.Number else KeyboardType.Decimal
                         )
@@ -492,7 +494,7 @@ private fun CompactNumberField(
                 Text(
                     text = field.unit,
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.primary,
+                    color = com.sanaie.guide.ui.theme.BrandNavy,
                     maxLines = 1
                 )
             }
@@ -507,16 +509,18 @@ private fun FlushFullResultCard(
     onShowExplanation: () -> Unit
 ) {
     Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f),
-        shadowElevation = 8.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f))
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        shape = RoundedCornerShape(18.dp),
+        color = com.sanaie.guide.ui.theme.ResultCardSurface,
+        shadowElevation = 6.dp,
+        border = BorderStroke(1.dp, com.sanaie.guide.ui.theme.ResultCardBorder)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -530,7 +534,7 @@ private fun FlushFullResultCard(
                     Text(
                         text = result.primaryLabel,
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                        color = com.sanaie.guide.ui.theme.ResultCardLabel,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -540,9 +544,9 @@ private fun FlushFullResultCard(
                     ) {
                         Text(
                             text = result.primaryValue,
-                            fontSize = 28.sp,
+                            fontSize = 31.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = Color.Black,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -550,7 +554,7 @@ private fun FlushFullResultCard(
                             Text(
                                 text = result.primaryUnit,
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                color = com.sanaie.guide.ui.theme.ResultCardInk,
                                 modifier = Modifier.padding(bottom = 3.dp),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -561,16 +565,17 @@ private fun FlushFullResultCard(
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Button(
                         onClick = onCopy,
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary
+                            containerColor = com.sanaie.guide.ui.theme.BrandNavy,
+                            contentColor = Color.White
                         ),
-                        modifier = Modifier.height(34.dp)
+                        modifier = Modifier.height(36.dp)
                     ) {
                         Icon(
                             Icons.Rounded.ContentCopy,
@@ -585,8 +590,8 @@ private fun FlushFullResultCard(
                     Surface(
                         onClick = onShowExplanation,
                         shape = RoundedCornerShape(10.dp),
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f))
+                        color = Color.White,
+                        border = BorderStroke(1.dp, com.sanaie.guide.ui.theme.ResultCardBorder)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 7.dp),
@@ -595,12 +600,12 @@ private fun FlushFullResultCard(
                             Text(
                                 text = "الشرح",
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.primary
+                                color = com.sanaie.guide.ui.theme.BrandNavy
                             )
                             Icon(
                                 imageVector = Icons.Rounded.KeyboardArrowDown,
                                 contentDescription = "عرض شرح المعادلة",
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = com.sanaie.guide.ui.theme.BrandNavy,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -609,7 +614,7 @@ private fun FlushFullResultCard(
             }
 
             if (result.breakdown.isNotEmpty() || !result.warning.isNullOrBlank() || !result.note.isNullOrBlank()) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
+                HorizontalDivider(color = com.sanaie.guide.ui.theme.BrandNavy.copy(alpha = 0.16f))
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -626,15 +631,16 @@ private fun FlushFullResultCard(
                             Text(
                                 text = row.label,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = com.sanaie.guide.ui.theme.ResultCardLabel,
                                 modifier = Modifier.weight(1f)
                             )
                             Text(
                                 text = if (row.unit.isNotBlank()) "${row.value} ${row.unit}" else row.value,
                                 style = MaterialTheme.typography.bodySmall.copy(
-                                    fontWeight = if (row.isHighlighted) FontWeight.Bold else FontWeight.SemiBold
+                                    fontWeight = if (row.isHighlighted) FontWeight.ExtraBold else FontWeight.Bold,
+                                    fontSize = 14.5.sp
                                 ),
-                                color = if (row.isHighlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                color = Color.Black
                             )
                         }
                     }
@@ -642,7 +648,7 @@ private fun FlushFullResultCard(
                     if (!result.warning.isNullOrBlank()) {
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f)
+                            color = Color(0xFFFEE2E2)
                         ) {
                             Row(
                                 modifier = Modifier
@@ -653,14 +659,14 @@ private fun FlushFullResultCard(
                                 Icon(
                                     Icons.Rounded.WarningAmber,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error,
+                                    tint = Color(0xFFDC2626),
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = result.warning,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onErrorContainer
+                                    color = Color(0xFF7F1D1D)
                                 )
                             }
                         }
@@ -674,7 +680,7 @@ private fun FlushFullResultCard(
                             Icon(
                                 Icons.Rounded.Info,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                                tint = com.sanaie.guide.ui.theme.ResultCardLabel,
                                 modifier = Modifier
                                     .padding(top = 2.dp)
                                     .size(14.dp)
@@ -683,7 +689,7 @@ private fun FlushFullResultCard(
                             Text(
                                 text = result.note,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
+                                color = com.sanaie.guide.ui.theme.ResultCardInk
                             )
                         }
                     }

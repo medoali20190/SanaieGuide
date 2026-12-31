@@ -15,6 +15,14 @@ val BrandNavyDark = Color(0xFF152A46)
 val BrandAmber = Color(0xFFD97706)
 val BrandAmberSoft = Color(0xFFFEF3C7)
 
+@Composable
+fun topBarContainerColor(): Color =
+    if (MaterialTheme.colorScheme.background == Color(0xFF0B0C0E)) Color(0xFF141518)
+    else BrandNavy
+
+@Composable
+fun topBarContentColor(): Color = Color.White
+
 private val LightColors = lightColorScheme(
     primary = BrandNavy,
     onPrimary = Color.White,
@@ -38,37 +46,45 @@ private val LightColors = lightColorScheme(
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF7FB3EE),
-    onPrimary = Color(0xFF0B1F38),
-    primaryContainer = Color(0xFF1E3A5F),
-    onPrimaryContainer = Color(0xFFDCEBFF),
+    primary = Color(0xFF60A5FA),
+    onPrimary = Color(0xFF08101C),
+    primaryContainer = Color(0xFF141518),
+    onPrimaryContainer = Color(0xFFF4F4F5),
     secondary = Color(0xFFF59E0B),
-    onSecondary = Color(0xFF3E2200),
-    secondaryContainer = Color(0xFF5A3706),
+    onSecondary = Color(0xFF1C1100),
+    secondaryContainer = Color(0xFF221A0D),
     onSecondaryContainer = Color(0xFFFDE68A),
-    background = Color(0xFF0F172A),
-    onBackground = Color(0xFFF1F5F9),
-    surface = Color(0xFF1E293B),
-    onSurface = Color(0xFFF1F5F9),
-    surfaceVariant = Color(0xFF283548),
-    onSurfaceVariant = Color(0xFFCBD5E1),
-    outline = Color(0xFF334155),
+    background = Color(0xFF0B0C0E),
+    onBackground = Color(0xFFF4F4F5),
+    surface = Color(0xFF141518),
+    onSurface = Color(0xFFF4F4F5),
+    surfaceVariant = Color(0xFF1B1D21),
+    onSurfaceVariant = Color(0xFF9CA3AF),
+    outline = Color(0xFF26292E),
     error = Color(0xFFF87171),
-    onError = Color(0xFF450A0A),
-    errorContainer = Color(0xFF7F1D1D),
+    onError = Color(0xFF2B0A0A),
+    errorContainer = Color(0xFF2A1416),
     onErrorContainer = Color(0xFFFECACA)
 )
 
+// High-contrast light surfaces used strictly for input fields & total card so black numbers stay crisp in both modes.
+val NumberFieldSurface = Color(0xFFF1F5F9)
+val ResultCardSurface = Color(0xFFE3ECF7)
+val ResultCardBorder = Color(0xFF93B5DC)
+val ResultCardLabel = Color(0xFF334155)
+val ResultCardInk = Color(0xFF0F172A)
+
 private val AppTypography = Typography(
-    headlineSmall = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp),
-    titleLarge = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp),
-    titleMedium = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, lineHeight = 24.sp),
-    titleSmall = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, lineHeight = 20.sp),
-    bodyLarge = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Normal, lineHeight = 24.sp),
-    bodyMedium = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Normal, lineHeight = 22.sp),
-    bodySmall = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Normal, lineHeight = 18.sp),
-    labelLarge = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, lineHeight = 20.sp),
-    labelMedium = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, lineHeight = 16.sp)
+    headlineSmall = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp),
+    titleLarge = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp),
+    titleMedium = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold, lineHeight = 25.sp),
+    titleSmall = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, lineHeight = 22.sp),
+    bodyLarge = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Normal, lineHeight = 26.sp),
+    bodyMedium = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.Normal, lineHeight = 23.sp),
+    bodySmall = TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.Normal, lineHeight = 20.sp),
+    labelLarge = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp),
+    labelMedium = TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.Medium, lineHeight = 18.sp),
+    labelSmall = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.Medium, lineHeight = 16.sp)
 )
 
 @Composable
