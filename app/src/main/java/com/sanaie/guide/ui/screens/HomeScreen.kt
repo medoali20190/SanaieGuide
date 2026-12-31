@@ -22,8 +22,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -47,8 +47,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sanaie.guide.data.FormulaCatalog
 import com.sanaie.guide.data.TradeCategory
+import com.sanaie.guide.ui.LocalAppLanguage
+import com.sanaie.guide.ui.appStrings
 import com.sanaie.guide.ui.components.FormulaListItem
 import com.sanaie.guide.ui.components.SimpleSearchBar
+import com.sanaie.guide.ui.displayName
+import com.sanaie.guide.ui.theme.topBarContainerColor
+import com.sanaie.guide.ui.theme.topBarContentColor
 
 private const val TAB_ALL = 0
 private const val TAB_FAVORITES = 1
@@ -66,12 +71,14 @@ fun HomeScreen(
     recentIds: List<String>,
     darkTheme: Boolean,
     hasUpdateBadge: Boolean,
-    onOpenUpdates: () -> Unit,
+    onOpenSettings: () -> Unit,
     onToggleTheme: () -> Unit,
     onSelectTrade: (String) -> Unit,
     onSelectFormula: (String) -> Unit,
     onToggleFavorite: (String) -> Unit
 ) {
+    val s = appStrings()
+
     val searchResults = remember(searchQuery) {
         if (searchQuery.isBlank()) emptyList() else FormulaCatalog.search(searchQuery)
     }
@@ -94,26 +101,36 @@ fun HomeScreen(
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = com.sanaie.guide.ui.theme.topBarContainerColor(),
-                    titleContentColor = com.sanaie.guide.ui.theme.topBarContentColor(),
-                    actionIconContentColor = com.sanaie.guide.ui.theme.topBarContentColor()
+                    containerColor = topBarContainerColor(),
+                    titleContentColor = topBarContentColor(),
+                    actionIconContentColor = topBarContentColor()
                 ),
                 title = {
                     Column {
                         Text(
-                            text = "دليل الصنايعي والمهندس",
+                            text = s.appTitle,
                             style = MaterialTheme.typography.titleLarge,
-                            color = com.sanaie.guide.ui.theme.topBarContentColor()
+                            color = topBarContentColor(),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "${FormulaCatalog.trades.size} قسم • ${FormulaCatalog.allFormulas.size} معادلة جاهزة للحساب",
+                            text = s.appSubtitle(FormulaCatalog.trades.size, FormulaCatalog.allFormulas.size),
                             style = MaterialTheme.typography.bodySmall,
-                            color = com.sanaie.guide.ui.theme.topBarContentColor().copy(alpha = 0.85f)
+                            color = topBarContentColor().copy(alpha = 0.85f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 },
                 actions = {
-                    IconButton(onClick = onOpenUpdates) {
+                    IconButton(onClick = onToggleTheme) {
+                        Icon(
+                            imageVector = if (darkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                            contentDescription = s.toggleTheme
+                        )
+                    }
+                    IconButton(onClick = onOpenSettings) {
                         BadgedBox(
                             badge = {
                                 if (hasUpdateBadge) {
@@ -122,16 +139,10 @@ fun HomeScreen(
                             }
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.SystemUpdate,
-                                contentDescription = "التحديثات"
+                                imageVector = Icons.Rounded.Settings,
+                                contentDescription = s.settings
                             )
                         }
-                    }
-                    IconButton(onClick = onToggleTheme) {
-                        Icon(
-                            imageVector = if (darkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                            contentDescription = "تبديل المظهر"
-                        )
                     }
                 }
             )
@@ -149,14 +160,14 @@ fun HomeScreen(
                 SimpleSearchBar(
                     query = searchQuery,
                     onQueryChange = onSearchQueryChange,
-                    placeholder = "ابحث عن أي معادلة (عزم، كانات، تربة، سلك، طوب...)"
+                    placeholder = s.searchPlaceholder
                 )
             }
 
             if (searchQuery.isNotBlank()) {
                 item(key = "search_header", contentType = "header") {
                     Text(
-                        text = "نتائج البحث (${searchResults.size})",
+                        text = s.searchResults(searchResults.size),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 4.dp)
@@ -165,8 +176,8 @@ fun HomeScreen(
                 if (searchResults.isEmpty()) {
                     item(key = "search_empty", contentType = "empty") {
                         EmptyStateCard(
-                            title = "مفيش معادلة مطابقة لبحثك",
-                            subtitle = "جرّب كلمة أبسط زي: عزم، كانات، خرسانة، مساحة، سلك، دهان، أو خزان."
+                            title = s.searchEmptyTitle,
+                            subtitle = s.searchEmptySubtitle
                         )
                     }
                 } else {
@@ -194,7 +205,7 @@ fun HomeScreen(
                         FilterChip(
                             selected = selectedTabIndex == TAB_ALL,
                             onClick = { onSelectTabIndex(TAB_ALL) },
-                            label = { Text("الكل") },
+                            label = { Text(s.tabAll) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                 selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -203,7 +214,7 @@ fun HomeScreen(
                         FilterChip(
                             selected = selectedTabIndex == TAB_FAVORITES,
                             onClick = { onSelectTabIndex(TAB_FAVORITES) },
-                            label = { Text("المفضلة (${favoriteIds.size})") },
+                            label = { Text(s.tabFavorites(favoriteIds.size)) },
                             leadingIcon = {
                                 Icon(
                                     Icons.Rounded.Star,
@@ -219,7 +230,7 @@ fun HomeScreen(
                         FilterChip(
                             selected = selectedTabIndex == TAB_RECENT,
                             onClick = { onSelectTabIndex(TAB_RECENT) },
-                            label = { Text("الأخيرة") },
+                            label = { Text(s.tabRecent) },
                             leadingIcon = {
                                 Icon(
                                     Icons.Rounded.History,
@@ -239,8 +250,8 @@ fun HomeScreen(
                     TAB_ALL -> {
                         item(key = "sec_craft", contentType = "header") {
                             SectionTitle(
-                                title = "المهن والحرف الفنية",
-                                badge = "${FormulaCatalog.craftsmanFormulaCount} معادلة"
+                                title = s.sectionCrafts,
+                                badge = s.formulasCount(FormulaCatalog.craftsmanFormulaCount)
                             )
                         }
                         items(
@@ -253,8 +264,8 @@ fun HomeScreen(
 
                         item(key = "sec_eng", contentType = "header") {
                             SectionTitle(
-                                title = "مراحل الإنشاء والهندسة المدنية",
-                                badge = "${FormulaCatalog.engineeringFormulaCount} معادلة",
+                                title = s.sectionEngineering,
+                                badge = s.formulasCount(FormulaCatalog.engineeringFormulaCount),
                                 modifier = Modifier.padding(top = 6.dp)
                             )
                         }
@@ -271,8 +282,8 @@ fun HomeScreen(
                         if (favoriteFormulas.isEmpty()) {
                             item(key = "fav_empty", contentType = "empty") {
                                 EmptyStateCard(
-                                    title = "لسه مفيش معادلات في المفضلة",
-                                    subtitle = "اضغط على علامة النجمة جنب أي معادلة عشان توصلها بسرعة من هنا."
+                                    title = s.favEmptyTitle,
+                                    subtitle = s.favEmptySubtitle
                                 )
                             }
                         } else {
@@ -297,8 +308,8 @@ fun HomeScreen(
                         if (recentFormulas.isEmpty()) {
                             item(key = "recent_empty", contentType = "empty") {
                                 EmptyStateCard(
-                                    title = "مفيش معادلات مفتوحة مؤخراً",
-                                    subtitle = "المعادلات اللي بتفتحها وتحسب بيها هتظهر هنا للوصول السريع."
+                                    title = s.recentEmptyTitle,
+                                    subtitle = s.recentEmptySubtitle
                                 )
                             }
                         } else {
@@ -381,6 +392,9 @@ private fun TradeGridCard(
     modifier: Modifier = Modifier
 ) {
     val accent = trade.accentColor
+    val lang = LocalAppLanguage.current
+    val s = appStrings()
+    val name = trade.displayName(lang)
 
     Surface(
         modifier = modifier
@@ -402,14 +416,13 @@ private fun TradeGridCard(
             ) {
                 Icon(
                     imageVector = trade.icon,
-                    contentDescription = trade.name,
+                    contentDescription = name,
                     tint = accent,
                     modifier = Modifier
                         .size(56.dp)
                         .align(Alignment.Center)
                 )
 
-                // Overlaid formula count badge pinned at top corner of the image
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
@@ -419,7 +432,7 @@ private fun TradeGridCard(
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
                     Text(
-                        text = "$formulaCount معادلات",
+                        text = s.formulasCount(formulaCount),
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -427,7 +440,7 @@ private fun TradeGridCard(
             }
 
             Text(
-                text = trade.name,
+                text = name,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,

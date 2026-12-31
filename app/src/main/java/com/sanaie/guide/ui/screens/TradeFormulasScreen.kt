@@ -44,6 +44,7 @@ import com.sanaie.guide.data.FormulaCatalog
 import com.sanaie.guide.data.TradeCategory
 import com.sanaie.guide.ui.components.FormulaListItem
 import com.sanaie.guide.ui.components.SimpleSearchBar
+import com.sanaie.guide.ui.displayName
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,7 +59,10 @@ fun TradeFormulasScreen(
     val formulas = remember(trade.id, query) {
         FormulaCatalog.search(query, tradeId = trade.id)
     }
-    val accent = Color(trade.accentHex)
+    val accent = trade.accentColor
+    val s = com.sanaie.guide.ui.appStrings()
+    val lang = com.sanaie.guide.ui.LocalAppLanguage.current
+    val tradeDisplayName = trade.displayName(lang)
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -73,13 +77,13 @@ fun TradeFormulasScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "رجوع"
+                            contentDescription = s.back
                         )
                     }
                 },
                 title = {
                     Text(
-                        text = trade.name,
+                        text = tradeDisplayName,
                         style = MaterialTheme.typography.titleLarge
                     )
                 }
@@ -121,7 +125,7 @@ fun TradeFormulasScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "${formulas.size} معادلة متاحة",
+                                text = s.formulasCount(formulas.size),
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                 color = accent
                             )
@@ -140,7 +144,7 @@ fun TradeFormulasScreen(
                 SimpleSearchBar(
                     query = query,
                     onQueryChange = { query = it },
-                    placeholder = "ابحث داخل معادلات ${trade.name}..."
+                    placeholder = s.searchInTrade(tradeDisplayName)
                 )
             }
 

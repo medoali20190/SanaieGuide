@@ -22,6 +22,7 @@ import com.sanaie.guide.data.UserPreferences
 import com.sanaie.guide.ui.components.UpdatesDialog
 import com.sanaie.guide.ui.screens.FormulaCalculatorScreen
 import com.sanaie.guide.ui.screens.HomeScreen
+import com.sanaie.guide.ui.screens.SettingsScreen
 import com.sanaie.guide.ui.screens.TradeFormulasScreen
 import com.sanaie.guide.ui.theme.SanaieGuideTheme
 import com.sanaie.guide.update.AppUpdater
@@ -32,6 +33,7 @@ import kotlinx.coroutines.launch
 
 sealed interface AppRoute {
     data object Home : AppRoute
+    data object Settings : AppRoute
     data class Trade(val tradeId: String) : AppRoute
     data class Formula(val formulaId: String) : AppRoute
 }
@@ -43,6 +45,7 @@ fun SanaieGuideApp(hostActivity: androidx.activity.ComponentActivity? = null) {
     val prefs = remember { UserPreferences(context) }
 
     var darkTheme by remember { mutableStateOf(prefs.isDarkTheme()) }
+    var appLanguage by remember { mutableStateOf(AppLanguage.fromCode(prefs.getLanguageCode())) }
 
     androidx.compose.runtime.SideEffect {
         hostActivity?.window?.let { window ->
@@ -52,6 +55,7 @@ fun SanaieGuideApp(hostActivity: androidx.activity.ComponentActivity? = null) {
             controller.isAppearanceLightNavigationBars = !darkTheme
         }
     }
+
     var favoriteIds by remember { mutableStateOf(prefs.getFavorites()) }
     var recentIds by remember { mutableStateOf(prefs.getRecentIds()) }
     var searchQuery by remember { mutableStateOf("") }
@@ -78,7 +82,7 @@ fun SanaieGuideApp(hostActivity: androidx.activity.ComponentActivity? = null) {
     var updateStatusMessage by remember { mutableStateOf<String?>(null) }
     var availableUpdate by remember { mutableStateOf<UpdateManifest?>(null) }
 
-    // Load cached dynamic formulas immediately once (offline-first).
+    // Load cached dynamic formulas immediately once (offline-first), then check for updates & pop dialog if available.
     LaunchedEffect(Unit) {
         val cached = AppUpdater.loadCachedFormulas(context)
         if (cached != null && cached.formulas.isNotEmpty()) {
@@ -86,7 +90,6 @@ fun SanaieGuideApp(hostActivity: androidx.activity.ComponentActivity? = null) {
             remoteFormulasVersion = maxOf(remoteFormulasVersion, cached.version)
             catalogRevision++
         }
-        // Silent background check on launch only if the user has configured a real URL.
         if (UpdateConfig.isConfiguredUrl(manifestUrl)) {
             when (val res = AppUpdater.checkForUpdates(context, manifestUrl, remoteFormulasVersion)) {
                 is UpdateCheckResult.AppUpdateAvailable -> {
@@ -99,7 +102,13 @@ fun SanaieGuideApp(hostActivity: androidx.activity.ComponentActivity? = null) {
                             catalogRevision++
                         }
                     }
-                    updateStatusMessage = "يتوفر إصدار جديد من التطبيق!"
+                    updateStatusMessage = if (appLanguage.isEnglish) {
+                        "A new app update (${res.manifest.latestVersionName}) is ready to install!"
+                    } else {
+                        "يتوفر إصدار جديد (${res.manifest.latestVersionName}) جاهز للتثبيت!"
+                    }
+                    // Immediately show the update popup with the Update button when launching the app.
+                    showUpdatesDialog = true
                 }
                 is UpdateCheckResult.UpToDate -> {
                     if (res.updatedFormulasCount > 0) {
@@ -111,7 +120,8 @@ fun SanaieGuideApp(hostActivity: androidx.activity.ComponentActivity? = null) {
                         }
                         Toast.makeText(
                             context,
-                            "تم تحديث ${res.updatedFormulasCount} معادلة تلقائياً!",
+                            if (appLanguage.isEnglish) "${res.updatedFormulasCount} formulas updated!"
+                            else "تم تحديث ${res.updatedFormulasCount} معادلة تلقائياً!",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -135,9 +145,17 @@ fun SanaieGuideApp(hostActivity: androidx.activity.ComponentActivity? = null) {
                             prefs.setRemoteFormulasVersion(res.manifest.formulasVersion)
                             catalogRevision++
                         }
-                        updateStatusMessage = "التطبيق محدّث وتم تنزيل ${res.updatedFormulasCount} معادلة جديدة مباشرة!"
+                        updateStatusMessage = if (appLanguage.isEnglish) {
+                            "App is up to date & ${res.updatedFormulasCount} formulas synced!"
+                        } else {
+                            "التطبيق محدّث وتم تنزيل ${res.updatedFormulasCount} معادلة جديدة مباشرة!"
+                        }
                     } else {
-                        updateStatusMessage = "التطبيق والمعادلات على أحدث إصدار."
+                        updateStatusMessage = if (appLanguage.isEnglish) {
+                            "App and formulas are on the latest version."
+                        } else {
+                            "التطبيق والمعادلات على أحدث إصدار."
+                        }
                     }
                 }
                 is UpdateCheckResult.AppUpdateAvailable -> {
@@ -150,8 +168,8 @@ fun SanaieGuideApp(hostActivity: androidx.activity.ComponentActivity? = null) {
                             catalogRevision++
                         }
                     }
-                    updateStatusMessage = if (res.updatedFormulasCount > 0) {
-                        "تم تحديث ${res.updatedFormulasCount} معادلة ويتوفر أيضاً إصدار جديد للتطبيق!"
+                    updateStatusMessage = if (appLanguage.isEnglish) {
+                        "A new update is ready to download and install."
                     } else {
                         "يتوفر إصدار جديد جاهز للتحميل والتثبيت."
                     }
@@ -165,7 +183,11 @@ fun SanaieGuideApp(hostActivity: androidx.activity.ComponentActivity? = null) {
 
     val startApkUpdate: (UpdateManifest) -> Unit = { manifest ->
         if (!AppUpdater.canInstallPackages(context)) {
-            updateStatusMessage = "من فضلك اسمح بتثبيت التحديثات من التطبيق، ثم اضغط «تحميل وتثبيت» مرة أخرى."
+            updateStatusMessage = if (appLanguage.isEnglish) {
+                "Please allow installing updates from this app, then tap Download & Install again."
+            } else {
+                "من فضلك اسمح بتثبيت التحديثات من التطبيق، ثم اضغط «تحميل وتثبيت» مرة أخرى."
+            }
             AppUpdater.openInstallPermissionSettings(context)
         } else {
             scope.launch {
@@ -176,10 +198,18 @@ fun SanaieGuideApp(hostActivity: androidx.activity.ComponentActivity? = null) {
                 }
                 isDownloadingUpdate = false
                 result.onSuccess { file ->
-                    updateStatusMessage = "تم التحميل بنجاح — جاري فتح المثبّت..."
+                    updateStatusMessage = if (appLanguage.isEnglish) {
+                        "Download complete — opening installer..."
+                    } else {
+                        "تم التحميل بنجاح — جاري فتح المثبّت..."
+                    }
                     AppUpdater.launchApkInstaller(context, file)
                 }.onFailure {
-                    updateStatusMessage = "فشل تحميل ملف التحديث. تحقق من الرابط والإنترنت."
+                    updateStatusMessage = if (appLanguage.isEnglish) {
+                        "Download failed. Check your connection and URL."
+                    } else {
+                        "فشل تحميل ملف التحديث. تحقق من الرابط والإنترنت."
+                    }
                 }
             }
         }
@@ -210,6 +240,13 @@ fun SanaieGuideApp(hostActivity: androidx.activity.ComponentActivity? = null) {
         }
     }
 
+    val openSettings = remember {
+        {
+            backStack.add(AppRoute.Settings)
+            Unit
+        }
+    }
+
     val goBack = remember {
         {
             if (backStack.size > 1) {
@@ -225,10 +262,21 @@ fun SanaieGuideApp(hostActivity: androidx.activity.ComponentActivity? = null) {
         }
     }
 
+    val selectLanguage = remember {
+        { lang: AppLanguage ->
+            appLanguage = lang
+            prefs.setLanguageCode(lang.code)
+        }
+    }
+
+    val layoutDir = if (appLanguage.isEnglish) LayoutDirection.Ltr else LayoutDirection.Rtl
+
     SanaieGuideTheme(darkTheme = darkTheme) {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            // Instant screen swap avoids Crossfade's double-composition and 300ms frame lag.
-            key(currentRoute, catalogRevision) {
+        CompositionLocalProvider(
+            LocalLayoutDirection provides layoutDir,
+            LocalAppLanguage provides appLanguage
+        ) {
+            key(currentRoute, catalogRevision, appLanguage) {
                 when (val route = currentRoute) {
                     is AppRoute.Home -> HomeScreen(
                         listState = homeListState,
@@ -240,11 +288,21 @@ fun SanaieGuideApp(hostActivity: androidx.activity.ComponentActivity? = null) {
                         recentIds = recentIds,
                         darkTheme = darkTheme,
                         hasUpdateBadge = availableUpdate != null,
-                        onOpenUpdates = { showUpdatesDialog = true },
+                        onOpenSettings = openSettings,
                         onToggleTheme = toggleTheme,
                         onSelectTrade = openTrade,
                         onSelectFormula = openFormula,
                         onToggleFavorite = toggleFavorite
+                    )
+
+                    is AppRoute.Settings -> SettingsScreen(
+                        darkTheme = darkTheme,
+                        language = appLanguage,
+                        availableUpdate = availableUpdate,
+                        onBack = goBack,
+                        onToggleTheme = toggleTheme,
+                        onSelectLanguage = selectLanguage,
+                        onOpenUpdates = { showUpdatesDialog = true }
                     )
 
                     is AppRoute.Trade -> {
@@ -299,7 +357,11 @@ fun SanaieGuideApp(hostActivity: androidx.activity.ComponentActivity? = null) {
                         remoteFormulasVersion = 0
                         prefs.setRemoteFormulasVersion(0)
                         catalogRevision++
-                        updateStatusMessage = "تم الرجوع إلى المعادلات المدمجة فقط."
+                        updateStatusMessage = if (appLanguage.isEnglish) {
+                            "Reverted to built-in formulas only."
+                        } else {
+                            "تم الرجوع إلى المعادلات المدمجة فقط."
+                        }
                     },
                     onDismiss = { showUpdatesDialog = false }
                 )

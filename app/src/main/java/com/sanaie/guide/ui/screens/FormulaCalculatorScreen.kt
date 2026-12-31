@@ -89,7 +89,10 @@ import com.sanaie.guide.data.CalculationResult
 import com.sanaie.guide.data.FormulaDefinition
 import com.sanaie.guide.data.InputField
 import com.sanaie.guide.data.TradeCategory
+import com.sanaie.guide.ui.LocalAppLanguage
+import com.sanaie.guide.ui.appStrings
 import com.sanaie.guide.ui.components.SmallTag
+import com.sanaie.guide.ui.displayName
 import com.sanaie.guide.util.NumberFormat
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -132,6 +135,10 @@ fun FormulaCalculatorScreen(
 
     var showExplanationSheet by remember(formula.id) { mutableStateOf(false) }
 
+    val s = appStrings()
+    val lang = LocalAppLanguage.current
+    val tradeDisplayName = trade?.displayName(lang)
+
     val selectFields = visibleFields.filter { it.isSelect }
     val numberFieldPairs = visibleFields.filter { !it.isSelect }.chunked(2)
 
@@ -150,13 +157,13 @@ fun FormulaCalculatorScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "رجوع"
+                            contentDescription = s.back
                         )
                     }
                 },
                 title = {
                     Text(
-                        text = trade?.name ?: "حاسبة المعادلة",
+                        text = tradeDisplayName ?: s.appTitle,
                         style = MaterialTheme.typography.titleMedium
                     )
                 },
@@ -164,7 +171,7 @@ fun FormulaCalculatorScreen(
                     IconButton(onClick = onToggleFavorite) {
                         Icon(
                             imageVector = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarOutline,
-                            contentDescription = if (isFavorite) "إزالة من المفضلة" else "إضافة للمفضلة",
+                            contentDescription = if (isFavorite) s.favRemove else s.favAdd,
                             tint = if (isFavorite) Color(0xFFFBBF24) else com.sanaie.guide.ui.theme.topBarContentColor()
                         )
                     }
@@ -193,8 +200,8 @@ fun FormulaCalculatorScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        if (trade != null) {
-                            SmallTag(text = trade.name, color = accent)
+                        if (tradeDisplayName != null) {
+                            SmallTag(text = tradeDisplayName, color = accent)
                         }
                         Text(
                             text = formula.title,
@@ -240,13 +247,13 @@ fun FormulaCalculatorScreen(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "إدخال البيانات",
+                                    text = s.inputData,
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                             Text(
-                                text = "حساب فوري",
+                                text = s.instantCalc,
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -324,7 +331,7 @@ fun FormulaCalculatorScreen(
                             ) {
                                 Icon(Icons.Rounded.RestartAlt, null, Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("مثال سريع", style = MaterialTheme.typography.labelMedium)
+                                Text(s.quickExample, style = MaterialTheme.typography.labelMedium)
                             }
 
                             OutlinedButton(
@@ -341,7 +348,7 @@ fun FormulaCalculatorScreen(
                             ) {
                                 Icon(Icons.Rounded.DeleteOutline, null, Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("مسح القيم", style = MaterialTheme.typography.labelMedium)
+                                Text(s.clearValues, style = MaterialTheme.typography.labelMedium)
                             }
                         }
                     }
@@ -399,7 +406,7 @@ fun FormulaCalculatorScreen(
                         onCopy = {
                             val text = buildCopySummary(formula, currentOutput.result)
                             clipboard.setText(AnnotatedString(text))
-                            Toast.makeText(context, "تم نسخ النتيجة", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, s.copiedToast, Toast.LENGTH_SHORT).show()
                         },
                         onShowExplanation = { showExplanationSheet = true }
                     )
@@ -583,7 +590,7 @@ private fun FlushFullResultCard(
                             modifier = Modifier.size(15.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("نسخ", style = MaterialTheme.typography.labelMedium)
+                        Text(com.sanaie.guide.ui.appStrings().copy, style = MaterialTheme.typography.labelMedium)
                     }
 
                     // Arrow button to reveal full equation explanation below
@@ -598,7 +605,7 @@ private fun FlushFullResultCard(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "الشرح",
+                                text = com.sanaie.guide.ui.appStrings().explanationBtn,
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                 color = com.sanaie.guide.ui.theme.BrandNavy
                             )
@@ -704,6 +711,7 @@ private fun ExplanationSheetContent(
     formula: FormulaDefinition,
     stepByStep: List<String>
 ) {
+    val s = appStrings()
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -722,7 +730,7 @@ private fun ExplanationSheetContent(
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = "شرح المعادلة وطريقة الحساب",
+                text = s.explanationSheetTitle,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -758,7 +766,7 @@ private fun ExplanationSheetContent(
         if (formula.variables.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "معنى الرموز والمتغيرات:",
+                    text = s.variablesTitle,
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -784,7 +792,7 @@ private fun ExplanationSheetContent(
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "خطوات الحساب على أرقامك الحالية:",
+                    text = s.stepsTitle,
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -820,7 +828,7 @@ private fun ExplanationSheetContent(
                     Spacer(modifier = Modifier.width(8.dp))
                     Column {
                         Text(
-                            text = "نصيحة صنايعي",
+                            text = s.tipTitle,
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )

@@ -54,6 +54,12 @@ class UserPreferences(context: Context) {
         prefs.edit().putInt(KEY_FORMULAS_VERSION, version).apply()
     }
 
+    fun getLanguageCode(): String = prefs.getString(KEY_LANGUAGE, "ar") ?: "ar"
+
+    fun setLanguageCode(code: String) {
+        prefs.edit().putString(KEY_LANGUAGE, code).apply()
+    }
+
     companion object {
         private const val PREFS_NAME = "sanaie_guide_prefs"
         private const val KEY_FAVORITES = "favorites"
@@ -61,6 +67,7 @@ class UserPreferences(context: Context) {
         private const val KEY_DARK_THEME = "dark_theme"
         private const val KEY_MANIFEST_URL = "manifest_url"
         private const val KEY_FORMULAS_VERSION = "remote_formulas_version"
+        private const val KEY_LANGUAGE = "app_language"
         private const val MAX_RECENT = 8
     }
 }

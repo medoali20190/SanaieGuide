@@ -31,15 +31,19 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.sanaie.guide.BuildConfig
+import com.sanaie.guide.ui.appStrings
 import com.sanaie.guide.update.UpdateManifest
 
 @Composable
@@ -59,6 +63,7 @@ fun UpdatesDialog(
     onResetRemoteFormulas: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val s = appStrings()
     var showSettings by remember { mutableStateOf(manifestUrl.isBlank()) }
     var urlDraft by remember(manifestUrl) { mutableStateOf(manifestUrl) }
 
@@ -75,7 +80,7 @@ fun UpdatesDialog(
         },
         title = {
             Text(
-                text = "تحديثات التطبيق والمعادلات",
+                text = s.updDialogTitle,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
             )
         },
@@ -97,14 +102,12 @@ fun UpdatesDialog(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            text = "الإصدار الحالي: ${BuildConfig.VERSION_NAME} (بناء ${BuildConfig.VERSION_CODE})",
+                            text = s.updCurrentVersion(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "إجمالي المعادلات: $totalFormulasCount" +
-                                if (remoteFormulasCount > 0) " (منها $remoteFormulasCount مضافة/محدّثة عن بُعد v$remoteFormulasVersion)"
-                                else " (مدمجة داخل التطبيق)",
+                            text = s.updTotalFormulas(totalFormulasCount, remoteFormulasCount, remoteFormulasVersion),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -123,7 +126,7 @@ fun UpdatesDialog(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
-                                text = "يتوفر إصدار جديد: ${availableUpdate.latestVersionName}",
+                                text = s.updNewVersion(availableUpdate.latestVersionName),
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onSecondaryContainer
                             )
@@ -141,7 +144,7 @@ fun UpdatesDialog(
                                     modifier = Modifier.fillMaxWidth()
                                 )
                                 Text(
-                                    text = "جاري تحميل التحديث... $downloadProgress%",
+                                    text = s.updDownloading(downloadProgress),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
@@ -153,7 +156,7 @@ fun UpdatesDialog(
                                 ) {
                                     Icon(Icons.Rounded.CloudDownload, null, Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("تحميل وتثبيت التحديث")
+                                    Text(s.updDownloadInstall)
                                 }
                             }
                         }
@@ -167,7 +170,7 @@ fun UpdatesDialog(
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                         Text(
-                            text = "جاري التحقق من السيرفر...",
+                            text = s.updChecking,
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -200,7 +203,7 @@ fun UpdatesDialog(
                 ) {
                     Icon(Icons.Rounded.Refresh, null, Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("التحقق من التحديثات الآن")
+                    Text(s.updCheckNow)
                 }
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
@@ -211,13 +214,11 @@ fun UpdatesDialog(
                 ) {
                     Icon(Icons.Rounded.Settings, null, Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(if (showSettings) "إخفاء رابط السيرفر" else "إعداد رابط التحديث (manifest.json)")
+                    Text(if (showSettings) s.updHideUrl else s.updShowUrl)
                 }
 
                 if (showSettings) {
-                    androidx.compose.runtime.CompositionLocalProvider(
-                        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
-                    ) {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                         OutlinedTextField(
                             value = urlDraft,
                             onValueChange = { urlDraft = it },
@@ -234,14 +235,14 @@ fun UpdatesDialog(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp)
                     ) {
-                        Text("حفظ الرابط والتحقق الآن")
+                        Text(s.updSaveAndCheck)
                     }
                     if (remoteFormulasCount > 0) {
                         TextButton(
                             onClick = onResetRemoteFormulas,
                             modifier = Modifier.align(Alignment.Start)
                         ) {
-                            Text("حذف المعادلات عن بُعد والرجوع للمدمجة فقط")
+                            Text(s.updResetRemote)
                         }
                     }
                 }
@@ -250,7 +251,7 @@ fun UpdatesDialog(
         confirmButton = {
             if (!isDownloading && availableUpdate?.forceUpdate != true) {
                 TextButton(onClick = onDismiss) {
-                    Text("إغلاق")
+                    Text(s.updClose)
                 }
             }
         }

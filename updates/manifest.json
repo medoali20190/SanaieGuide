@@ -1,8 +1,8 @@
 {
-  "latest_version_code": 10,
-  "latest_version_name": "1.4.2",
+  "latest_version_code": 11,
+  "latest_version_name": "1.5.0",
   "apk_url": "https://raw.githubusercontent.com/medoali20190/SanaieGuide/main/updates/app-release.apk",
-  "release_notes": "تطبيق ألوان Antigravity للوضع الليلي مع الحفاظ على نفس التصميم، تكبير صور كروت الرئيسية ودمج عدد المعادلات فوق الصورة وإزالة الوصف تحتها، صورة مميزة لكل معادلة، تكبير الخط، أرقام سوداء واضحة في الإدخال وكارت الإجمالي مع فراغ بسيط أسفله.",
+  "release_notes": "أيقونة احترافية جديدة للتطبيق، تقصير نص البحث، إظهار نافذة التحديث تلقائياً عند فتح التطبيق، إضافة صفحة الإعدادات (أيقونة الترس) مع تفاصيل التطبيق وتغيير اللغة (عربي / English).",
   "force_update": false,
   "formulas_version": 1,
   "formulas_url": "https://raw.githubusercontent.com/medoali20190/SanaieGuide/main/updates/remote_formulas.json"

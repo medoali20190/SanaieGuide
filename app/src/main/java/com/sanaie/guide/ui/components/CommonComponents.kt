@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sanaie.guide.data.FormulaDefinition
 import com.sanaie.guide.data.TradeCategory
+import com.sanaie.guide.ui.displayName
 
 @Composable
 fun SimpleSearchBar(
@@ -145,14 +146,16 @@ fun FormulaListItem(
                     overflow = TextOverflow.Ellipsis
                 )
                 if (showTradeBadge || formula.outputUnit.isNotBlank()) {
+                    val s = com.sanaie.guide.ui.appStrings()
+                    val lang = com.sanaie.guide.ui.LocalAppLanguage.current
                     Spacer(modifier = Modifier.size(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (showTradeBadge && trade != null) {
-                            SmallTag(text = trade.name, color = accent)
+                            SmallTag(text = trade.displayName(lang), color = accent)
                         }
                         if (formula.outputUnit.isNotBlank()) {
                             SmallTag(
-                                text = "الناتج: ${formula.outputUnit}",
+                                text = s.outputTag(formula.outputUnit),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
