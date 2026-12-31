@@ -1,8 +1,8 @@
 {
-  "latest_version_code": 11,
-  "latest_version_name": "1.5.0",
+  "latest_version_code": 12,
+  "latest_version_name": "1.5.1",
   "apk_url": "https://raw.githubusercontent.com/medoali20190/SanaieGuide/main/updates/app-release.apk",
-  "release_notes": "أيقونة احترافية جديدة للتطبيق، تقصير نص البحث، إظهار نافذة التحديث تلقائياً عند فتح التطبيق، إضافة صفحة الإعدادات (أيقونة الترس) مع تفاصيل التطبيق وتغيير اللغة (عربي / English).",
+  "release_notes": "تغيير أيقونة التطبيق إلى تصميم بسيط وفاتح بدون لون أسود (مثلث هندسي ورسم بياني أبيض على خلفية زرقاء).",
   "force_update": false,
   "formulas_version": 1,
   "formulas_url": "https://raw.githubusercontent.com/medoali20190/SanaieGuide/main/updates/remote_formulas.json"
