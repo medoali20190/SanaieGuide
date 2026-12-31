@@ -64,15 +64,8 @@ fun SanaieGuideApp(hostActivity: androidx.activity.ComponentActivity? = null) {
     val backStack = remember { mutableStateListOf<AppRoute>(AppRoute.Home) }
     val currentRoute = backStack.last()
 
-    // Live updates & dynamic formulas state
-    var manifestUrl by remember {
-        val saved = prefs.getManifestUrl()
-        val resolved = if (UpdateConfig.isConfiguredUrl(saved)) saved else UpdateConfig.DEFAULT_MANIFEST_URL
-        if (saved != resolved && saved.contains(UpdateConfig.PLACEHOLDER_MARKER)) {
-            prefs.setManifestUrl(resolved)
-        }
-        mutableStateOf(resolved)
-    }
+    // Live updates & dynamic formulas state (locked to official repository URL)
+    val manifestUrl = UpdateConfig.DEFAULT_MANIFEST_URL
     var remoteFormulasVersion by remember { mutableIntStateOf(prefs.getRemoteFormulasVersion()) }
     var catalogRevision by remember { mutableIntStateOf(0) }
     var showUpdatesDialog by remember { mutableStateOf(false) }
@@ -335,7 +328,6 @@ fun SanaieGuideApp(hostActivity: androidx.activity.ComponentActivity? = null) {
 
             if (showUpdatesDialog) {
                 UpdatesDialog(
-                    manifestUrl = manifestUrl,
                     remoteFormulasVersion = remoteFormulasVersion,
                     remoteFormulasCount = FormulaCatalog.remoteFormulaCount,
                     totalFormulasCount = FormulaCatalog.allFormulas.size,
@@ -344,25 +336,8 @@ fun SanaieGuideApp(hostActivity: androidx.activity.ComponentActivity? = null) {
                     downloadProgress = downloadProgress,
                     statusMessage = updateStatusMessage,
                     availableUpdate = availableUpdate,
-                    onSaveUrlAndCheck = { newUrl ->
-                        manifestUrl = newUrl
-                        prefs.setManifestUrl(newUrl)
-                        runManualUpdateCheck(newUrl)
-                    },
                     onCheckNow = { runManualUpdateCheck(manifestUrl) },
                     onDownloadAndInstall = startApkUpdate,
-                    onResetRemoteFormulas = {
-                        AppUpdater.clearCachedFormulas(context)
-                        FormulaCatalog.resetToBuiltIn()
-                        remoteFormulasVersion = 0
-                        prefs.setRemoteFormulasVersion(0)
-                        catalogRevision++
-                        updateStatusMessage = if (appLanguage.isEnglish) {
-                            "Reverted to built-in formulas only."
-                        } else {
-                            "تم الرجوع إلى المعادلات المدمجة فقط."
-                        }
-                    },
                     onDismiss = { showUpdatesDialog = false }
                 )
             }

@@ -1,8 +1,8 @@
 {
-  "latest_version_code": 13,
-  "latest_version_name": "1.5.2",
+  "latest_version_code": 14,
+  "latest_version_name": "1.5.3",
   "apk_url": "https://raw.githubusercontent.com/medoali20190/SanaieGuide/main/updates/app-release.apk",
-  "release_notes": "أيقونة جديدة غنية بالتفاصيل بدون لون أسود (مثلث مسطرة زجاجي ثلاثي الأبعاد مع أعمدة رسم بياني وسهم زجاجي على خلفية هندسية زرقاء).",
+  "release_notes": "إخفاء قسم إعداد رابط التحديث من نافذة التحديثات وتثبيت الرابط الرسمي لحمايته من التعديل.",
   "force_update": false,
   "formulas_version": 1,
   "formulas_url": "https://raw.githubusercontent.com/medoali20190/SanaieGuide/main/updates/remote_formulas.json"

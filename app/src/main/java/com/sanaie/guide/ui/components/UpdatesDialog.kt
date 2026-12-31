@@ -16,31 +16,21 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.sanaie.guide.BuildConfig
 import com.sanaie.guide.ui.appStrings
@@ -48,7 +38,6 @@ import com.sanaie.guide.update.UpdateManifest
 
 @Composable
 fun UpdatesDialog(
-    manifestUrl: String,
     remoteFormulasVersion: Int,
     remoteFormulasCount: Int,
     totalFormulasCount: Int,
@@ -57,15 +46,11 @@ fun UpdatesDialog(
     downloadProgress: Int,
     statusMessage: String?,
     availableUpdate: UpdateManifest?,
-    onSaveUrlAndCheck: (String) -> Unit,
     onCheckNow: () -> Unit,
     onDownloadAndInstall: (UpdateManifest) -> Unit,
-    onResetRemoteFormulas: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val s = appStrings()
-    var showSettings by remember { mutableStateOf(manifestUrl.isBlank()) }
-    var urlDraft by remember(manifestUrl) { mutableStateOf(manifestUrl) }
 
     AlertDialog(
         onDismissRequest = {
@@ -179,7 +164,9 @@ fun UpdatesDialog(
                         verticalAlignment = Alignment.Top,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        if (availableUpdate == null && statusMessage.contains("محدّث")) {
+                        if (availableUpdate == null &&
+                            (statusMessage.contains("محدّث") || statusMessage.contains("latest"))
+                        ) {
                             Icon(
                                 Icons.Rounded.CheckCircle,
                                 null,
@@ -204,47 +191,6 @@ fun UpdatesDialog(
                     Icon(Icons.Rounded.Refresh, null, Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(s.updCheckNow)
-                }
-
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-
-                TextButton(
-                    onClick = { showSettings = !showSettings },
-                    modifier = Modifier.align(Alignment.Start)
-                ) {
-                    Icon(Icons.Rounded.Settings, null, Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(if (showSettings) s.updHideUrl else s.updShowUrl)
-                }
-
-                if (showSettings) {
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                        OutlinedTextField(
-                            value = urlDraft,
-                            onValueChange = { urlDraft = it },
-                            label = { Text("manifest.json (HTTPS)") },
-                            placeholder = { Text("https://.../manifest.json") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(10.dp)
-                        )
-                    }
-                    Button(
-                        onClick = { onSaveUrlAndCheck(urlDraft.trim()) },
-                        enabled = !isChecking && !isDownloading,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text(s.updSaveAndCheck)
-                    }
-                    if (remoteFormulasCount > 0) {
-                        TextButton(
-                            onClick = onResetRemoteFormulas,
-                            modifier = Modifier.align(Alignment.Start)
-                        ) {
-                            Text(s.updResetRemote)
-                        }
-                    }
                 }
             }
         },
