@@ -8,7 +8,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+/**
+ * Proportional spacing & radius scale derived from the Golden Ratio (φ ≈ 1.618).
+ * Each step scales by ~1.618x: 4 -> 6 -> 10 -> 16 -> 26 -> 42.
+ */
+object GoldenRatio {
+    const val PHI = 1.618f
+    val Xxs = 4.dp
+    val Xs = 6.dp
+    val Sm = 10.dp
+    val Md = 16.dp
+    val Lg = 26.dp
+    val Xl = 42.dp
+
+    val CardRadius = 16.dp
+    val ControlRadius = 10.dp
+    val ResultRadius = 16.dp
+}
 
 val BrandNavy = Color(0xFF1E3A5F)
 val BrandNavyDark = Color(0xFF152A46)
@@ -76,15 +95,15 @@ val ResultCardInk = Color(0xFF0F172A)
 
 private val AppTypography = Typography(
     headlineSmall = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp),
-    titleLarge = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp),
-    titleMedium = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold, lineHeight = 25.sp),
-    titleSmall = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, lineHeight = 22.sp),
-    bodyLarge = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Normal, lineHeight = 26.sp),
-    bodyMedium = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.Normal, lineHeight = 23.sp),
-    bodySmall = TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.Normal, lineHeight = 20.sp),
-    labelLarge = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp),
-    labelMedium = TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.Medium, lineHeight = 18.sp),
-    labelSmall = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.Medium, lineHeight = 16.sp)
+    titleLarge = TextStyle(fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp),
+    titleMedium = TextStyle(fontSize = 17.5.sp, fontWeight = FontWeight.SemiBold, lineHeight = 26.sp),
+    titleSmall = TextStyle(fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, lineHeight = 24.sp),
+    bodyLarge = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Normal, lineHeight = 27.sp),
+    bodyMedium = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Normal, lineHeight = 24.sp),
+    bodySmall = TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.Normal, lineHeight = 22.sp),
+    labelLarge = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 22.sp),
+    labelMedium = TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.Medium, lineHeight = 20.sp),
+    labelSmall = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.Medium, lineHeight = 18.sp)
 )
 
 @Composable

@@ -56,6 +56,7 @@ import com.sanaie.guide.R
 import com.sanaie.guide.data.FormulaCatalog
 import com.sanaie.guide.ui.AppLanguage
 import com.sanaie.guide.ui.appStrings
+import com.sanaie.guide.ui.theme.GoldenRatio
 import com.sanaie.guide.ui.theme.topBarContainerColor
 import com.sanaie.guide.ui.theme.topBarContentColor
 import com.sanaie.guide.update.UpdateManifest
@@ -106,8 +107,8 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(GoldenRatio.Md),
+            verticalArrangement = Arrangement.spacedBy(GoldenRatio.Md)
         ) {
             // 1. Appearance Card
             SettingsSectionCard(title = s.settingsAppearance) {
@@ -126,7 +127,7 @@ fun SettingsScreen(
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(24.dp)
                         )
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(GoldenRatio.Sm))
                         Column {
                             Text(
                                 text = s.settingsDarkMode,
@@ -156,7 +157,7 @@ fun SettingsScreen(
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(24.dp)
                     )
-                    Spacer(modifier = Modifier.width(12.dp))
+                    Spacer(modifier = Modifier.width(GoldenRatio.Sm))
                     Text(
                         text = s.settingsLanguageSub,
                         style = MaterialTheme.typography.bodySmall,
@@ -166,7 +167,7 @@ fun SettingsScreen(
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(GoldenRatio.Sm)
                 ) {
                     FilterChip(
                         selected = language == AppLanguage.AR,
@@ -215,7 +216,7 @@ fun SettingsScreen(
                         tint = if (availableUpdate != null) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(24.dp)
                     )
-                    Spacer(modifier = Modifier.width(12.dp))
+                    Spacer(modifier = Modifier.width(GoldenRatio.Sm))
                     Text(
                         text = if (availableUpdate != null) s.settingsUpdateAvailable(availableUpdate.latestVersionName)
                         else s.updCurrentVersion(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
@@ -231,7 +232,7 @@ fun SettingsScreen(
                     Button(
                         onClick = onOpenUpdates,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(GoldenRatio.ControlRadius)
                     ) {
                         Text(s.updDownloadInstall)
                     }
@@ -239,7 +240,7 @@ fun SettingsScreen(
                     OutlinedButton(
                         onClick = onOpenUpdates,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(GoldenRatio.ControlRadius)
                     ) {
                         Text(s.settingsCheckUpdate)
                     }
@@ -257,16 +258,16 @@ fun SettingsScreen(
                         contentDescription = s.appTitle,
                         modifier = Modifier
                             .size(64.dp)
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(GoldenRatio.ControlRadius))
                     )
-                    Spacer(modifier = Modifier.width(14.dp))
+                    Spacer(modifier = Modifier.width(GoldenRatio.Md))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = s.appTitle,
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        Spacer(modifier = Modifier.height(2.dp))
+                        Spacer(modifier = Modifier.height(GoldenRatio.Xxs))
                         Text(
                             text = s.settingsVersionLabel(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
                             style = MaterialTheme.typography.labelMedium,
@@ -291,9 +292,9 @@ fun SettingsScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(RoundedCornerShape(GoldenRatio.ControlRadius))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .padding(horizontal = GoldenRatio.Sm, vertical = GoldenRatio.Xs),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -307,7 +308,7 @@ fun SettingsScreen(
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(GoldenRatio.Xs))
                         Text(
                             text = s.settingsRepoLabel,
                             style = MaterialTheme.typography.labelSmall,
@@ -331,7 +332,7 @@ fun SettingsScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(GoldenRatio.Lg))
         }
     }
 }
@@ -341,22 +342,22 @@ private fun SettingsSectionCard(
     title: String,
     content: @Composable () -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(GoldenRatio.Xs)) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = 4.dp)
+            modifier = Modifier.padding(horizontal = GoldenRatio.Xxs)
         )
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(GoldenRatio.CardRadius),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         ) {
             Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier.padding(GoldenRatio.Md),
+                verticalArrangement = Arrangement.spacedBy(GoldenRatio.Sm)
             ) {
                 content()
             }

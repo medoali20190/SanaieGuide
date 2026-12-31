@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.sanaie.guide.data.FormulaDefinition
 import com.sanaie.guide.data.TradeCategory
 import com.sanaie.guide.ui.displayName
+import com.sanaie.guide.ui.theme.GoldenRatio
 
 @Composable
 fun SimpleSearchBar(
@@ -51,7 +52,7 @@ fun SimpleSearchBar(
         onValueChange = onQueryChange,
         modifier = modifier.fillMaxWidth(),
         singleLine = true,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(GoldenRatio.ControlRadius),
         placeholder = {
             Text(
                 text = placeholder,
@@ -101,22 +102,22 @@ fun FormulaListItem(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(GoldenRatio.CardRadius))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(GoldenRatio.CardRadius),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 14.dp),
+                .padding(horizontal = GoldenRatio.Md, vertical = GoldenRatio.Sm),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(50.dp)
-                    .clip(RoundedCornerShape(13.dp))
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(GoldenRatio.ControlRadius))
                     .background(accent.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center
             ) {
@@ -124,10 +125,10 @@ fun FormulaListItem(
                     imageVector = com.sanaie.guide.ui.FormulaIcons.iconFor(formula, trade),
                     contentDescription = formula.title,
                     tint = accent,
-                    modifier = Modifier.size(26.dp)
+                    modifier = Modifier.size(29.dp)
                 )
             }
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(GoldenRatio.Sm))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -137,7 +138,7 @@ fun FormulaListItem(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.size(3.dp))
+                Spacer(modifier = Modifier.size(GoldenRatio.Xxs))
                 Text(
                     text = formula.shortDescription,
                     style = MaterialTheme.typography.bodySmall,
@@ -148,8 +149,8 @@ fun FormulaListItem(
                 if (showTradeBadge || formula.outputUnit.isNotBlank()) {
                     val s = com.sanaie.guide.ui.appStrings()
                     val lang = com.sanaie.guide.ui.LocalAppLanguage.current
-                    Spacer(modifier = Modifier.size(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Spacer(modifier = Modifier.size(GoldenRatio.Xs))
+                    Row(horizontalArrangement = Arrangement.spacedBy(GoldenRatio.Xs)) {
                         if (showTradeBadge && trade != null) {
                             SmallTag(text = trade.displayName(lang), color = accent)
                         }
@@ -190,7 +191,7 @@ fun SmallTag(text: String, color: Color) {
         modifier = Modifier
             .clip(CircleShape)
             .background(color.copy(alpha = 0.11f))
-            .padding(horizontal = 8.dp, vertical = 3.dp)
+            .padding(horizontal = GoldenRatio.Sm, vertical = 3.dp)
     ) {
         Text(
             text = text,

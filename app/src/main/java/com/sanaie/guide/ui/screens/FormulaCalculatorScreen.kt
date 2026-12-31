@@ -93,6 +93,7 @@ import com.sanaie.guide.ui.LocalAppLanguage
 import com.sanaie.guide.ui.appStrings
 import com.sanaie.guide.ui.components.SmallTag
 import com.sanaie.guide.ui.displayName
+import com.sanaie.guide.ui.theme.GoldenRatio
 import com.sanaie.guide.util.NumberFormat
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -191,14 +192,14 @@ fun FormulaCalculatorScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                    .padding(horizontal = GoldenRatio.Md, vertical = GoldenRatio.Sm),
+                verticalArrangement = Arrangement.spacedBy(GoldenRatio.Sm)
             ) {
                 // Header
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(GoldenRatio.Xs)
                     ) {
                         if (tradeDisplayName != null) {
                             SmallTag(text = tradeDisplayName, color = accent)
@@ -212,7 +213,7 @@ fun FormulaCalculatorScreen(
                             modifier = Modifier.weight(1f)
                         )
                     }
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(GoldenRatio.Xxs))
                     Text(
                         text = formula.shortDescription,
                         style = MaterialTheme.typography.bodySmall,
@@ -225,13 +226,13 @@ fun FormulaCalculatorScreen(
                 // Compact Inputs Card (2-column grid for numeric inputs keeps ResultCard inside frame!)
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(GoldenRatio.CardRadius),
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
                     Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        modifier = Modifier.padding(GoldenRatio.Md),
+                        verticalArrangement = Arrangement.spacedBy(GoldenRatio.Sm)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -245,7 +246,7 @@ fun FormulaCalculatorScreen(
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(18.dp)
                                 )
-                                Spacer(modifier = Modifier.width(6.dp))
+                                Spacer(modifier = Modifier.width(GoldenRatio.Xs))
                                 Text(
                                     text = s.inputData,
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
@@ -260,15 +261,15 @@ fun FormulaCalculatorScreen(
                         }
 
                         selectFields.forEach { field ->
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(GoldenRatio.Xxs)) {
                                 Text(
                                     text = field.label,
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(GoldenRatio.Xs),
+                                    verticalArrangement = Arrangement.spacedBy(GoldenRatio.Xxs)
                                 ) {
                                     field.options.orEmpty().forEach { option ->
                                         val selected = choiceInputs[field.id] == option.value
@@ -294,7 +295,7 @@ fun FormulaCalculatorScreen(
                         numberFieldPairs.forEach { pair ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                horizontalArrangement = Arrangement.spacedBy(GoldenRatio.Sm)
                             ) {
                                 pair.forEach { field ->
                                     CompactNumberField(
@@ -312,7 +313,7 @@ fun FormulaCalculatorScreen(
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(GoldenRatio.Sm)
                         ) {
                             OutlinedButton(
                                 onClick = {
@@ -326,11 +327,11 @@ fun FormulaCalculatorScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(38.dp),
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                                shape = RoundedCornerShape(10.dp)
+                                contentPadding = PaddingValues(horizontal = GoldenRatio.Xs, vertical = 0.dp),
+                                shape = RoundedCornerShape(GoldenRatio.ControlRadius)
                             ) {
                                 Icon(Icons.Rounded.RestartAlt, null, Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
+                                Spacer(modifier = Modifier.width(GoldenRatio.Xxs))
                                 Text(s.quickExample, style = MaterialTheme.typography.labelMedium)
                             }
 
@@ -343,11 +344,11 @@ fun FormulaCalculatorScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(38.dp),
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                                shape = RoundedCornerShape(10.dp)
+                                contentPadding = PaddingValues(horizontal = GoldenRatio.Xs, vertical = 0.dp),
+                                shape = RoundedCornerShape(GoldenRatio.ControlRadius)
                             ) {
                                 Icon(Icons.Rounded.DeleteOutline, null, Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
+                                Spacer(modifier = Modifier.width(GoldenRatio.Xxs))
                                 Text(s.clearValues, style = MaterialTheme.typography.labelMedium)
                             }
                         }
@@ -355,15 +356,15 @@ fun FormulaCalculatorScreen(
                 }
             }
 
-            // Bottom anchored FULL ResultCard — flush to the bottom edge of the screen with ZERO dead gap!
+            // Bottom anchored FULL ResultCard with small breathing gap at the bottom
             when (val currentOutput = output) {
                 is CalculationOutput.Error -> {
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
                             .navigationBarsPadding()
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        shape = RoundedCornerShape(18.dp),
+                            .padding(horizontal = GoldenRatio.Md, vertical = GoldenRatio.Sm),
+                        shape = RoundedCornerShape(GoldenRatio.ResultRadius),
                         color = MaterialTheme.colorScheme.errorContainer,
                         shadowElevation = 6.dp,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f))
@@ -371,7 +372,7 @@ fun FormulaCalculatorScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                                .padding(horizontal = GoldenRatio.Md, vertical = GoldenRatio.Sm),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
@@ -443,7 +444,7 @@ private fun CompactNumberField(
 
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(GoldenRatio.Xxs)
     ) {
         Text(
             text = field.label,
@@ -455,11 +456,11 @@ private fun CompactNumberField(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .height(46.dp)
+                .clip(RoundedCornerShape(GoldenRatio.ControlRadius))
                 .background(com.sanaie.guide.ui.theme.NumberFieldSurface)
-                .border(borderWidth, borderColor, RoundedCornerShape(10.dp))
-                .padding(horizontal = 10.dp),
+                .border(borderWidth, borderColor, RoundedCornerShape(GoldenRatio.ControlRadius))
+                .padding(horizontal = GoldenRatio.Sm),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
@@ -497,7 +498,7 @@ private fun CompactNumberField(
                 }
             }
             if (field.unit.isNotBlank()) {
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(GoldenRatio.Xs))
                 Text(
                     text = field.unit,
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
@@ -519,8 +520,8 @@ private fun FlushFullResultCard(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        shape = RoundedCornerShape(18.dp),
+            .padding(horizontal = GoldenRatio.Md, vertical = GoldenRatio.Sm),
+        shape = RoundedCornerShape(GoldenRatio.ResultRadius),
         color = com.sanaie.guide.ui.theme.ResultCardSurface,
         shadowElevation = 6.dp,
         border = BorderStroke(1.dp, com.sanaie.guide.ui.theme.ResultCardBorder)
@@ -528,10 +529,10 @@ private fun FlushFullResultCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = GoldenRatio.Md, vertical = GoldenRatio.Sm),
+            verticalArrangement = Arrangement.spacedBy(GoldenRatio.Xs)
         ) {
-            // Primary total + Copy + Arrow button for Explanation
+            // Primary total (30.sp : 18.5.sp ≈ φ) + Copy + Arrow button for Explanation
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -547,11 +548,11 @@ private fun FlushFullResultCard(
                     )
                     Row(
                         verticalAlignment = Alignment.Bottom,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(GoldenRatio.Xs)
                     ) {
                         Text(
                             text = result.primaryValue,
-                            fontSize = 31.sp,
+                            fontSize = 30.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = Color.Black,
                             maxLines = 1,
@@ -560,7 +561,8 @@ private fun FlushFullResultCard(
                         if (result.primaryUnit.isNotBlank()) {
                             Text(
                                 text = result.primaryUnit,
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                fontSize = 18.5.sp,
+                                fontWeight = FontWeight.Bold,
                                 color = com.sanaie.guide.ui.theme.ResultCardInk,
                                 modifier = Modifier.padding(bottom = 3.dp),
                                 maxLines = 1,
@@ -572,12 +574,12 @@ private fun FlushFullResultCard(
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(GoldenRatio.Xs)
                 ) {
                     Button(
                         onClick = onCopy,
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(horizontal = GoldenRatio.Sm, vertical = GoldenRatio.Xxs),
+                        shape = RoundedCornerShape(GoldenRatio.ControlRadius),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = com.sanaie.guide.ui.theme.BrandNavy,
                             contentColor = Color.White
@@ -589,19 +591,19 @@ private fun FlushFullResultCard(
                             contentDescription = "نسخ النتيجة",
                             modifier = Modifier.size(15.dp)
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.width(GoldenRatio.Xxs))
                         Text(com.sanaie.guide.ui.appStrings().copy, style = MaterialTheme.typography.labelMedium)
                     }
 
                     // Arrow button to reveal full equation explanation below
                     Surface(
                         onClick = onShowExplanation,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(GoldenRatio.ControlRadius),
                         color = Color.White,
                         border = BorderStroke(1.dp, com.sanaie.guide.ui.theme.ResultCardBorder)
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 7.dp),
+                            modifier = Modifier.padding(horizontal = GoldenRatio.Sm, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
@@ -627,7 +629,7 @@ private fun FlushFullResultCard(
                         .fillMaxWidth()
                         .heightIn(max = 220.dp)
                         .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                    verticalArrangement = Arrangement.spacedBy(GoldenRatio.Xxs)
                 ) {
                     result.breakdown.forEach { row ->
                         Row(
@@ -654,13 +656,13 @@ private fun FlushFullResultCard(
 
                     if (!result.warning.isNullOrBlank()) {
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(GoldenRatio.ControlRadius),
                             color = Color(0xFFFEE2E2)
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                                    .padding(horizontal = GoldenRatio.Sm, vertical = GoldenRatio.Xs),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
@@ -669,7 +671,7 @@ private fun FlushFullResultCard(
                                     tint = Color(0xFFDC2626),
                                     modifier = Modifier.size(16.dp)
                                 )
-                                Spacer(modifier = Modifier.width(6.dp))
+                                Spacer(modifier = Modifier.width(GoldenRatio.Xs))
                                 Text(
                                     text = result.warning,
                                     style = MaterialTheme.typography.bodySmall,
@@ -692,7 +694,7 @@ private fun FlushFullResultCard(
                                     .padding(top = 2.dp)
                                     .size(14.dp)
                             )
-                            Spacer(modifier = Modifier.width(5.dp))
+                            Spacer(modifier = Modifier.width(GoldenRatio.Xxs))
                             Text(
                                 text = result.note,
                                 style = MaterialTheme.typography.bodySmall,
@@ -717,9 +719,9 @@ private fun ExplanationSheetContent(
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .navigationBarsPadding()
-            .padding(horizontal = 18.dp, vertical = 6.dp)
-            .padding(bottom = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(horizontal = GoldenRatio.Md, vertical = GoldenRatio.Xs)
+            .padding(bottom = GoldenRatio.Lg),
+        verticalArrangement = Arrangement.spacedBy(GoldenRatio.Sm)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -728,7 +730,7 @@ private fun ExplanationSheetContent(
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp)
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(GoldenRatio.Xs))
             Text(
                 text = s.explanationSheetTitle,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
@@ -739,9 +741,9 @@ private fun ExplanationSheetContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(GoldenRatio.ControlRadius))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(horizontal = 12.dp, vertical = 12.dp),
+                .padding(horizontal = GoldenRatio.Md, vertical = GoldenRatio.Sm),
             contentAlignment = Alignment.Center
         ) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -764,7 +766,7 @@ private fun ExplanationSheetContent(
         )
 
         if (formula.variables.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(GoldenRatio.Xs)) {
                 Text(
                     text = s.variablesTitle,
                     style = MaterialTheme.typography.titleSmall,
@@ -790,7 +792,7 @@ private fun ExplanationSheetContent(
 
         if (stepByStep.isNotEmpty()) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(GoldenRatio.Xs)) {
                 Text(
                     text = s.stepsTitle,
                     style = MaterialTheme.typography.titleSmall,
@@ -808,13 +810,13 @@ private fun ExplanationSheetContent(
 
         if (formula.practicalTip.isNotBlank()) {
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(GoldenRatio.ControlRadius),
                 color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(12.dp),
+                        .padding(horizontal = GoldenRatio.Md, vertical = GoldenRatio.Sm),
                     verticalAlignment = Alignment.Top
                 ) {
                     Icon(
@@ -825,14 +827,14 @@ private fun ExplanationSheetContent(
                             .padding(top = 1.dp)
                             .size(18.dp)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(GoldenRatio.Xs))
                     Column {
                         Text(
                             text = s.tipTitle,
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
-                        Spacer(modifier = Modifier.height(2.dp))
+                        Spacer(modifier = Modifier.height(GoldenRatio.Xxs))
                         Text(
                             text = formula.practicalTip,
                             style = MaterialTheme.typography.bodySmall,

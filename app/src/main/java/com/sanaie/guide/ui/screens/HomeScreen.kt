@@ -52,6 +52,7 @@ import com.sanaie.guide.ui.appStrings
 import com.sanaie.guide.ui.components.FormulaListItem
 import com.sanaie.guide.ui.components.SimpleSearchBar
 import com.sanaie.guide.ui.displayName
+import com.sanaie.guide.ui.theme.GoldenRatio
 import com.sanaie.guide.ui.theme.topBarContainerColor
 import com.sanaie.guide.ui.theme.topBarContentColor
 
@@ -153,8 +154,8 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(GoldenRatio.Md),
+            verticalArrangement = Arrangement.spacedBy(GoldenRatio.Sm)
         ) {
             item(key = "search_bar", contentType = "search") {
                 SimpleSearchBar(
@@ -170,7 +171,7 @@ fun HomeScreen(
                         text = s.searchResults(searchResults.size),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp)
+                        modifier = Modifier.padding(top = GoldenRatio.Xxs)
                     )
                 }
                 if (searchResults.isEmpty()) {
@@ -200,7 +201,7 @@ fun HomeScreen(
                 item(key = "tabs", contentType = "tabs") {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(GoldenRatio.Xs)
                     ) {
                         FilterChip(
                             selected = selectedTabIndex == TAB_ALL,
@@ -266,7 +267,7 @@ fun HomeScreen(
                             SectionTitle(
                                 title = s.sectionEngineering,
                                 badge = s.formulasCount(FormulaCatalog.engineeringFormulaCount),
-                                modifier = Modifier.padding(top = 6.dp)
+                                modifier = Modifier.padding(top = GoldenRatio.Md)
                             )
                         }
                         items(
@@ -332,7 +333,7 @@ fun HomeScreen(
                 }
             }
 
-            item(key = "bottom_spacer") { Spacer(modifier = Modifier.height(12.dp)) }
+            item(key = "bottom_spacer") { Spacer(modifier = Modifier.height(GoldenRatio.Lg)) }
         }
     }
 }
@@ -368,7 +369,7 @@ private fun TradePairRow(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(GoldenRatio.Sm)
     ) {
         pair.forEach { trade ->
             TradeGridCard(
@@ -398,9 +399,9 @@ private fun TradeGridCard(
 
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(GoldenRatio.CardRadius))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(GoldenRatio.CardRadius),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
@@ -408,10 +409,11 @@ private fun TradeGridCard(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // Golden section (~61.8% image / ~38.2% title): 104dp image with 64dp icon (104/64 ≈ 1.625)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(102.dp)
+                    .height(104.dp)
                     .background(accent.copy(alpha = 0.16f))
             ) {
                 Icon(
@@ -419,17 +421,17 @@ private fun TradeGridCard(
                     contentDescription = name,
                     tint = accent,
                     modifier = Modifier
-                        .size(56.dp)
+                        .size(64.dp)
                         .align(Alignment.Center)
                 )
 
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(8.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .padding(GoldenRatio.Xs)
+                        .clip(RoundedCornerShape(GoldenRatio.ControlRadius))
                         .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f))
-                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                        .padding(horizontal = GoldenRatio.Sm, vertical = GoldenRatio.Xxs)
                 ) {
                     Text(
                         text = s.formulasCount(formulaCount),
@@ -445,7 +447,7 @@ private fun TradeGridCard(
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 12.dp)
+                modifier = Modifier.padding(horizontal = GoldenRatio.Sm, vertical = GoldenRatio.Md)
             )
         }
     }
@@ -455,12 +457,12 @@ private fun TradeGridCard(
 private fun EmptyStateCard(title: String, subtitle: String) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(GoldenRatio.CardRadius),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(
-            modifier = Modifier.padding(24.dp),
+            modifier = Modifier.padding(GoldenRatio.Lg),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
@@ -468,7 +470,7 @@ private fun EmptyStateCard(title: String, subtitle: String) {
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(GoldenRatio.Xs))
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
