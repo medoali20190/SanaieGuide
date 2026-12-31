@@ -311,6 +311,144 @@ object FoundationsGeoFormulas {
                     )
                 )
             }
+        ),
+
+        FormulaDefinition(
+            id = "fnd_pile_concrete_volume",
+            tradeId = TRADE_ID,
+            title = "تكعيب الخازوق وكمية الخرسانة",
+            shortDescription = "احسب حجم الخازوق الواحد ومجموعة خوازيق شامل نسبة الزيادة/التوسيع وعدد الخلاطات",
+            equationDisplay = "حجم الخازوق = π × (D ÷ 2)² × L   |   1 م³ بيعمل (1 ÷ مساحة المقطع) متر طولي",
+            variables = listOf(
+                "D" to "قطر الخازوق بالمتر (يُدخل هنا بالسنتيمتر ويُحوّل تلقائياً)",
+                "L" to "طول/عمق الخازوق الفعلي بالمتر",
+                "نسبة الزيادة" to "توسيع الحفر بالبريمة/البنتونيت وهالك الصب (عادة من 5% إلى 15%)"
+            ),
+            explanation = "المعادلة الأساسية لمهندس الموقع في صب الخوازيق؛ بتحسب الخرسانة الهندسية والفعلية شامل نسبة التوسيع، وتوضحلك كل متر مكعب خرسانة بيصب كام متر طولي من الخازوق.",
+            practicalTip = "لو التربة رملية ضعيفة أو بها مياه جوفية، ارفع نسبة الزيادة لـ 12–15%، واحسب طول الخازوق شاملاً الارتفاع الزائد لتكسير رأس الخازوق (Cut-off Level).",
+            outputUnit = "م³",
+            keywords = listOf("خازوق", "خوازيق", "تكعيب خازوق", "خرسانة خوازيق", "متر اسطواني", "خلاطة", "بريمة"),
+            inputs = listOf(
+                InputField(id = "diameter_cm", label = "قطر الخازوق (D)", unit = "سم", defaultValue = "60", hint = "40، 50، 60، 80، 100"),
+                InputField(id = "length_m", label = "طول الخازوق (L)", unit = "متر", defaultValue = "18", hint = "مثال: 18"),
+                InputField(id = "count", label = "عدد الخوازيق", unit = "خازوق", defaultValue = "1", isInteger = true),
+                InputField(id = "overpour_pct", label = "نسبة الزيادة / التوسيع والهالك", unit = "%", defaultValue = "10", allowZero = true),
+                InputField(id = "mixer_cap", label = "سعة عربية الخلاطة (اختياري)", unit = "م³", defaultValue = "9", isOptional = true, allowZero = true)
+            ),
+            calculate = { nums, _ ->
+                val dM = nums.req("diameter_cm") / 100.0
+                val l = nums.req("length_m")
+                val count = nums.req("count")
+                val overPct = nums.req("overpour_pct", 0.0)
+                val mixerCap = nums.req("mixer_cap", 0.0)
+
+                val area = PI * (dM / 2.0).pow(2)
+                val singleGeo = area * l
+                val singleWithWaste = singleGeo * (1.0 + overPct / 100.0)
+                val totalGeo = singleGeo * count
+                val totalWithWaste = singleWithWaste * count
+                val metersPerM3 = 1.0 / area
+                val metersPerM3Waste = 1.0 / (area * (1.0 + overPct / 100.0))
+
+                CalculationOutput.Success(
+                    CalculationResult(
+                        primaryLabel = "إجمالي الخرسانة المطلوبة",
+                        primaryValue = format(totalWithWaste, 2),
+                        primaryUnit = "م³",
+                        breakdown = buildList {
+                            add(ResultRow("التكعيب الهندسي الصافي (الكل)", format(totalGeo, 2), "م³"))
+                            add(ResultRow("حجم الخازوق الواحد (بالزيادة)", format(singleWithWaste, 2), "م³", true))
+                            add(ResultRow("خرسانة 1 متر طولي (هندسي)", format(area, 3), "م³/م.ط"))
+                            add(ResultRow("الـ 1 م³ يعمل كام متر أسطواني (هندسي)", format(metersPerM3, 2), "متر", true))
+                            add(ResultRow("الـ 1 م³ يعمل بعد الزيادة (${format(overPct, 0)}%)", format(metersPerM3Waste, 2), "متر"))
+                            if (mixerCap > 0.0) {
+                                val mixers = ceil(totalWithWaste / mixerCap).toInt()
+                                add(ResultRow("عدد عربيات الخلاطة (${format(mixerCap, 0)} م³)", "$mixers", "عربية", true))
+                            }
+                        },
+                        stepByStep = listOf(
+                            "مساحة المقطع = π × (${format(dM / 2.0, 3)})² = ${format(area, 4)} م² (= ${format(area, 3)} م³/متر طولي)",
+                            "1 م³ يعمل = 1 ÷ ${format(area, 4)} = ${format(metersPerM3, 2)} متر طولي أسطواني",
+                            "الحجم الهندسي للخازوق = ${format(area, 4)} × ${format(l)} = ${format(singleGeo, 3)} م³",
+                            "الإجمالي مع زيادة ${format(overPct, 0)}% = ${format(totalWithWaste, 2)} م³"
+                        )
+                    )
+                )
+            }
+        ),
+
+        FormulaDefinition(
+            id = "fnd_cyl_meter_convert",
+            tradeId = TRADE_ID,
+            title = "تحويل المتر الأسطواني ↔ المتر المكعب",
+            shortDescription = "حوّل بسرعة بين المتر الطولي الأسطواني والمتر المكعب لأي قطر خازوق أو عمود دائري",
+            equationDisplay = "م³ = المتر الأسطواني × (π × (D ÷ 2)²)   |   متر أسطواني = م³ ÷ (π × (D ÷ 2)²)",
+            variables = listOf(
+                "المتر الأسطواني" to "المتر الطولي من جسم دائري (خازوق، عمود دائري، ماسورة خرسانية) بقطر D",
+                "1 م³" to "مساحة المقطع تساوي حجم 1 متر طولي، ومقلوبها يعطي كام متر أسطواني يصنعهم 1 م³"
+            ),
+            explanation = "لما تستلم طلبية خرسانة للخوازيق أو الأعمدة الدائرية أو تحاسب المقاول بالمتر الأسطواني، المعادلة دي بتديك التحويل الفوري وتجاوبك فوراً: المتر المكعب بيعمل كام متر أسطواني لقطر شغلك!",
+            practicalTip = "أرقام سريعة للحفظ: قطر 40 سم ← 1 م³ = 7.96 م | قطر 50 سم ← 5.09 م | قطر 60 سم ← 3.54 م | قطر 80 سم ← 1.99 م.",
+            outputUnit = "",
+            keywords = listOf("متر اسطواني", "متر مكعب", "تحويل", "خازوق", "خوازيق", "عمود دائري", "قطر"),
+            inputs = listOf(
+                InputField(
+                    id = "mode", label = "اختر اتجاه التحويل", defaultValue = "m3_to_cyl",
+                    options = listOf(
+                        SelectOption("m3_to_cyl", "من م³ ← متر أسطواني"),
+                        SelectOption("cyl_to_m3", "من متر أسطواني ← م³")
+                    )
+                ),
+                InputField(id = "diameter_cm", label = "قطر الخازوق / الأسطوانة (D)", unit = "سم", defaultValue = "60", hint = "مثال: 60"),
+                InputField(id = "value", label = "القيمة المطلوب تحويلها", unit = "م³ أو م.ط", defaultValue = "1", hint = "اكتب 1 لمعرفة المعامل")
+            ),
+            calculate = { nums, choices ->
+                val dM = nums.req("diameter_cm") / 100.0
+                val v = nums.req("value")
+                val mode = choices.choice("mode", "m3_to_cyl")
+                val area = PI * (dM / 2.0).pow(2) // m3 per 1 cylindrical meter
+                val cylPer1M3 = 1.0 / area
+
+                if (mode == "cyl_to_m3") {
+                    val m3Total = v * area
+                    CalculationOutput.Success(
+                        CalculationResult(
+                            primaryLabel = "الحجم بالمتر المكعب",
+                            primaryValue = format(m3Total, 3),
+                            primaryUnit = "م³",
+                            breakdown = listOf(
+                                ResultRow("1 متر أسطواني يساوي", format(area, 4), "م³", true),
+                                ResultRow("1 م³ يعمل كام متر أسطواني", format(cylPer1M3, 2), "متر أسطواني", true),
+                                ResultRow("مساحة المقطع الدائري", format(area, 4), "م²")
+                            ),
+                            stepByStep = listOf(
+                                "مساحة المقطع = π × (${format(dM / 2.0, 3)})² = ${format(area, 4)} م²",
+                                "${format(v)} م.ط × ${format(area, 4)} = ${format(m3Total, 3)} م³",
+                                "المتر المكعب الواحد يعمل = 1 ÷ ${format(area, 4)} = ${format(cylPer1M3, 2)} م.ط"
+                            )
+                        )
+                    )
+                } else {
+                    val cylTotal = v * cylPer1M3
+                    CalculationOutput.Success(
+                        CalculationResult(
+                            primaryLabel = "الطول بالمتر الأسطواني",
+                            primaryValue = format(cylTotal, 2),
+                            primaryUnit = "متر أسطواني",
+                            breakdown = listOf(
+                                ResultRow("1 م³ يعمل كام متر أسطواني", format(cylPer1M3, 2), "متر أسطواني", true),
+                                ResultRow("1 متر أسطواني يحتاج", format(area, 4), "م³", true),
+                                ResultRow("مساحة المقطع الدائري", format(area, 4), "م²")
+                            ),
+                            stepByStep = listOf(
+                                "مساحة المقطع = π × (${format(dM / 2.0, 3)})² = ${format(area, 4)} م²",
+                                "معامل التحويل = 1 ÷ ${format(area, 4)} = ${format(cylPer1M3, 2)} م.ط لكل 1 م³",
+                                "${format(v)} م³ × ${format(cylPer1M3, 2)} = ${format(cylTotal, 2)} متر أسطواني"
+                            )
+                        )
+                    )
+                }
+            }
         )
     )
 }

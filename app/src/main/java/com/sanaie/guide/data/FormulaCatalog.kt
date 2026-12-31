@@ -52,7 +52,7 @@ object FormulaCatalog {
             id = FoundationsGeoFormulas.TRADE_ID,
             name = "الأساسات والجوتقنية",
             subtitle = "القواعد والتربة والخوازيق والضغط",
-            description = "الأبعاد المبدئية للقواعد، التحقق من إجهاد التربة، الخوازيق، ضغط رانكن الجانبي، والهبوط المرن.",
+            description = "الأبعاد المبدئية للقواعد، التحقق من إجهاد التربة، الخوازيق وتكعيبها، تحويل المتر الأسطواني لمكعب، ضغط رانكن، والهبوط.",
             icon = Icons.Rounded.Foundation,
             accentHex = 0xFF9A3412,
             softBgHex = 0xFFFFEDD5

@@ -23,7 +23,7 @@ class FormulaCalculationsTest {
             assertTrue("Empty explanation for ${formula.id}", formula.explanation.isNotBlank())
         }
         assertEquals(17, FormulaCatalog.trades.size)
-        assertEquals(100, FormulaCatalog.allFormulas.size)
+        assertEquals(102, FormulaCatalog.builtInFormulas.size)
     }
 
     @Test
@@ -49,6 +49,31 @@ class FormulaCalculationsTest {
             assertFalse("NaN found in ${formula.id}", result.primaryValue.contains("NaN"))
             assertFalse("Infinity found in ${formula.id}", result.primaryValue.contains("Infinity"))
         }
+    }
+
+    @Test
+    fun pileConcreteAndCylindricalConversionMatchReference() {
+        val pileVol = FormulaCatalog.getFormula("fnd_pile_concrete_volume")!!
+        val pileOut = pileVol.calculate(
+            mapOf("diameter_cm" to 60.0, "length_m" to 10.0, "count" to 1.0, "overpour_pct" to 0.0, "mixer_cap" to 9.0),
+            emptyMap()
+        ) as CalculationOutput.Success
+        // pi * 0.3^2 * 10 = 2.8274 -> 2.83 m3
+        assertEquals("2.83", pileOut.result.primaryValue)
+
+        val conv = FormulaCatalog.getFormula("fnd_cyl_meter_convert")!!
+        val m3ToCyl = conv.calculate(
+            mapOf("diameter_cm" to 60.0, "value" to 1.0),
+            mapOf("mode" to "m3_to_cyl")
+        ) as CalculationOutput.Success
+        // 1 / (pi * 0.3^2) = 3.5367 -> 3.54 cylindrical meters
+        assertEquals("3.54", m3ToCyl.result.primaryValue)
+
+        val cylToM3 = conv.calculate(
+            mapOf("diameter_cm" to 60.0, "value" to 10.0),
+            mapOf("mode" to "cyl_to_m3")
+        ) as CalculationOutput.Success
+        assertEquals("2.827", cylToM3.result.primaryValue)
     }
 
     @Test
