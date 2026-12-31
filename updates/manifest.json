@@ -1,0 +1,9 @@
+{
+  "latest_version_code": 5,
+  "latest_version_name": "1.2.2",
+  "apk_url": "https://github.com/medoali20190/SanaieGuide/releases/latest/download/app-release.apk",
+  "release_notes": "ربط التحديثات المباشرة رسمياً بـ GitHub، وترتيب الحرف أعلى الشاشة الرئيسية، وتحسين عرض رابط التحديث.",
+  "force_update": false,
+  "formulas_version": 1,
+  "formulas_url": "https://raw.githubusercontent.com/medoali20190/SanaieGuide/main/updates/remote_formulas.json"
+}

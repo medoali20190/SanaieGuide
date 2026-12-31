@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "formulas": [
+    {
+      "id": "remote_brick_sand_quick",
+      "trade_id": "masonry",
+      "title": "تقدير سريع للرمل والأسمنت لتشطيب شقة",
+      "short_description": "معادلة مضافة عن بُعد كمثال لتوضيح التحديث الفوري بدون تثبيت APK جديد",
+      "equation_display": "الأسمنت (شكارة) ≈ المساحة × 0.35  |  الرمل (م³) ≈ المساحة × 0.04",
+      "explanation": "هذه معادلة ديناميكية تُحمَّل تلقائياً من السيرفر وتُحفظ للعمل بدون إنترنت.",
+      "practical_tip": "تقدر تعدّل الأرقام أو تضيف أي معادلات جديدة في هذا الملف فقط، وهتظهر في التطبيق فوراً.",
+      "primary_label": "شكائر الأسمنت التقريبية",
+      "primary_expr": "ceil(area * 0.35)",
+      "primary_decimals": 0,
+      "output_unit": "شكارة",
+      "keywords": ["تحديث مباشر", "رمل", "أسمنت", "تشطيب شقة"],
+      "variables": [
+        { "symbol": "area", "meaning": "إجمالي مساحة الشقة بالمتر المربع" }
+      ],
+      "inputs": [
+        {
+          "id": "area",
+          "label": "مساحة الشقة",
+          "unit": "م²",
+          "hint": "مثال: 120",
+          "default_value": "120"
+        }
+      ],
+      "breakdown": [
+        {
+          "label": "كمية الرمل التقريبية",
+          "expr": "area * 0.04",
+          "unit": "م³",
+          "decimals": 2,
+          "highlight": true
+        },
+        {
+          "label": "وزن الأسمنت بالطن",
+          "expr": "ceil(area * 0.35) * 0.05",
+          "unit": "طن",
+          "decimals": 2,
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "id": "remote_steel_cost",
+      "trade_id": "rebar_design",
+      "title": "حساب تكلفة طن حديد التسليح والنقل",
+      "short_description": "احسب تكلفة الحديد الكلية شامل النقل والهالك (مثال لمعادلة عن بُعد)",
+      "equation_display": "الإجمالي = (الوزن بالطن × سعر الطن × (1 + الهالك%)) + تكلفة النقل",
+      "explanation": "مفيدة لتسعير طلبية الحديد بسرعة وتحديث المعادلات المالية أو المعاملات عن بُعد.",
+      "practical_tip": "راعي نسبة هالك التقطيع في الأسقف (غالباً 3% إلى 5%).",
+      "primary_label": "إجمالي التكلفة التقديرية",
+      "primary_expr": "(tons * price * (1 + waste / 100)) + transport",
+      "primary_decimals": 0,
+      "output_unit": "جنيه",
+      "keywords": ["حديد", "تكلفة", "نقل", "تسعير"],
+      "variables": [
+        { "symbol": "tons", "meaning": "الكمية المطلوبة بالطن" },
+        { "symbol": "price", "meaning": "سعر الطن اليوم" }
+      ],
+      "inputs": [
+        { "id": "tons", "label": "الكمية بالطن", "unit": "طن", "default_value": "4.5" },
+        { "id": "price", "label": "سعر الطن", "unit": "جنيه", "default_value": "38000" },
+        { "id": "waste", "label": "نسبة الهالك", "unit": "%", "default_value": "4", "allow_zero": true },
+        { "id": "transport", "label": "تكلفة النقل والتعتيق", "unit": "جنيه", "default_value": "2500", "allow_zero": true, "optional": true }
+      ],
+      "breakdown": [
+        {
+          "label": "الوزن شامل الهالك",
+          "expr": "tons * (1 + waste / 100)",
+          "unit": "طن",
+          "decimals": 2,
+          "highlight": true
+        }
+      ]
+    }
+  ]
+}
