@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -55,6 +54,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -68,6 +69,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -87,7 +89,6 @@ import com.sanaie.guide.data.CalculationResult
 import com.sanaie.guide.data.FormulaDefinition
 import com.sanaie.guide.data.InputField
 import com.sanaie.guide.data.TradeCategory
-import com.sanaie.guide.ui.components.HeaderIconButton
 import com.sanaie.guide.ui.components.SmallTag
 import com.sanaie.guide.util.NumberFormat
 
@@ -102,7 +103,7 @@ fun FormulaCalculatorScreen(
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = trade?.accentColor ?: MaterialTheme.colorScheme.primary
 
     val numericInputs = remember(formula.id) {
         mutableStateMapOf<String, String>().apply {
@@ -138,51 +139,37 @@ fun FormulaCalculatorScreen(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            // Seamless Antigravity header with hairline divider
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.background)
-                    .statusBarsPadding()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    HeaderIconButton(
-                        icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "رجوع",
-                        onClick = onBack
-                    )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = formula.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
+                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = "رجوع"
                         )
-                        if (trade != null) {
-                            Text(
-                                text = trade.name,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = accent
-                            )
-                        }
                     }
-                    HeaderIconButton(
-                        icon = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarOutline,
-                        contentDescription = if (isFavorite) "إزالة من المفضلة" else "إضافة للمفضلة",
-                        onClick = onToggleFavorite,
-                        tint = if (isFavorite) MaterialTheme.colorScheme.secondary
-                        else MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                title = {
+                    Text(
+                        text = trade?.name ?: "حاسبة المعادلة",
+                        style = MaterialTheme.typography.titleMedium
                     )
+                },
+                actions = {
+                    IconButton(onClick = onToggleFavorite) {
+                        Icon(
+                            imageVector = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+                            contentDescription = if (isFavorite) "إزالة من المفضلة" else "إضافة للمفضلة",
+                            tint = if (isFavorite) Color(0xFFFBBF24) else MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-            }
+            )
         }
     ) { padding ->
         Column(
@@ -191,7 +178,7 @@ fun FormulaCalculatorScreen(
                 .padding(padding)
                 .imePadding()
         ) {
-            // Top area: concise description + 2-column compact inputs
+            // Top area: Compact header + 2-column inputs (scrolls cleanly only if many fields/keyboard).
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -200,17 +187,38 @@ fun FormulaCalculatorScreen(
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text(
-                    text = formula.shortDescription,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
+                // Header
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (trade != null) {
+                            SmallTag(text = trade.name, color = accent)
+                        }
+                        Text(
+                            text = formula.title,
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = formula.shortDescription,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
 
+                // Compact Inputs Card (2-column grid for numeric inputs keeps ResultCard inside frame!)
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
@@ -227,25 +235,29 @@ fun FormulaCalculatorScreen(
                                 Icon(
                                     imageVector = Icons.Rounded.Calculate,
                                     contentDescription = null,
-                                    tint = accent,
-                                    modifier = Modifier.size(16.dp)
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = "إدخال البيانات",
-                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
-                            SmallTag(text = "حساب فوري", color = accent)
+                            Text(
+                                text = "حساب فوري",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
                         }
 
                         selectFields.forEach { field ->
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
                                     text = field.label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 FlowRow(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -263,15 +275,8 @@ fun FormulaCalculatorScreen(
                                                 )
                                             },
                                             colors = FilterChipDefaults.filterChipColors(
-                                                selectedContainerColor = accent.copy(alpha = 0.16f),
-                                                selectedLabelColor = accent,
-                                                containerColor = MaterialTheme.colorScheme.surfaceVariant
-                                            ),
-                                            border = FilterChipDefaults.filterChipBorder(
-                                                enabled = true,
-                                                selected = selected,
-                                                borderColor = MaterialTheme.colorScheme.outline,
-                                                selectedBorderColor = accent.copy(alpha = 0.55f)
+                                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                                             )
                                         )
                                     }
@@ -313,12 +318,11 @@ fun FormulaCalculatorScreen(
                                 },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(36.dp),
+                                    .height(38.dp),
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                                shape = RoundedCornerShape(9.dp),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                                shape = RoundedCornerShape(10.dp)
                             ) {
-                                Icon(Icons.Rounded.RestartAlt, null, Modifier.size(15.dp))
+                                Icon(Icons.Rounded.RestartAlt, null, Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text("مثال سريع", style = MaterialTheme.typography.labelMedium)
                             }
@@ -331,12 +335,11 @@ fun FormulaCalculatorScreen(
                                 },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(36.dp),
+                                    .height(38.dp),
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                                shape = RoundedCornerShape(9.dp),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                                shape = RoundedCornerShape(10.dp)
                             ) {
-                                Icon(Icons.Rounded.DeleteOutline, null, Modifier.size(15.dp))
+                                Icon(Icons.Rounded.DeleteOutline, null, Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text("مسح القيم", style = MaterialTheme.typography.labelMedium)
                             }
@@ -345,13 +348,14 @@ fun FormulaCalculatorScreen(
                 }
             }
 
-            // Bottom anchored FULL ResultCard — flush to the bottom edge with ZERO gap
+            // Bottom anchored FULL ResultCard — flush to the bottom edge of the screen with ZERO dead gap!
             when (val currentOutput = output) {
                 is CalculationOutput.Error -> {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
                         color = MaterialTheme.colorScheme.errorContainer,
+                        shadowElevation = 6.dp,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f))
                     ) {
                         Row(
@@ -369,13 +373,13 @@ fun FormulaCalculatorScreen(
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
                                 text = currentOutput.message,
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                 modifier = Modifier.weight(1f)
                             )
                             IconButton(
                                 onClick = { showExplanationSheet = true },
-                                modifier = Modifier.size(34.dp)
+                                modifier = Modifier.size(36.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.KeyboardArrowDown,
@@ -426,6 +430,7 @@ private fun CompactNumberField(
 ) {
     var focused by remember { mutableStateOf(false) }
     val borderColor = if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+    val borderWidth = if (focused) 1.5.dp else 1.dp
 
     Column(
         modifier = modifier,
@@ -433,18 +438,18 @@ private fun CompactNumberField(
     ) {
         Text(
             text = field.label,
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(42.dp)
+                .height(44.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .border(1.dp, borderColor, RoundedCornerShape(10.dp))
+                .background(MaterialTheme.colorScheme.background.copy(alpha = 0.55f))
+                .border(borderWidth, borderColor, RoundedCornerShape(10.dp))
                 .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -456,7 +461,7 @@ private fun CompactNumberField(
                     Text(
                         text = field.hint,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -470,11 +475,9 @@ private fun CompactNumberField(
                             .fillMaxWidth()
                             .onFocusChanged { focused = it.isFocused },
                         textStyle = TextStyle(
-                            fontFamily = MaterialTheme.typography.bodyMedium.fontFamily,
                             color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = 14.5.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFeatureSettings = "tnum",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
                             textAlign = TextAlign.Start
                         ),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
@@ -506,8 +509,9 @@ private fun FlushFullResultCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-        color = MaterialTheme.colorScheme.primaryContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f))
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f),
+        shadowElevation = 8.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f))
     ) {
         Column(
             modifier = Modifier
@@ -516,6 +520,7 @@ private fun FlushFullResultCard(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            // Primary total + Copy + Arrow button for Explanation
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -524,8 +529,8 @@ private fun FlushFullResultCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = result.primaryLabel,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -535,10 +540,8 @@ private fun FlushFullResultCard(
                     ) {
                         Text(
                             text = result.primaryValue,
-                            fontFamily = MaterialTheme.typography.headlineSmall.fontFamily,
-                            fontSize = 27.sp,
+                            fontSize = 28.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            style = TextStyle(fontFeatureSettings = "tnum"),
                             color = MaterialTheme.colorScheme.primary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -558,32 +561,32 @@ private fun FlushFullResultCard(
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Button(
                         onClick = onCopy,
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                        shape = RoundedCornerShape(9.dp),
+                        shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
+                            containerColor = MaterialTheme.colorScheme.primary
                         ),
                         modifier = Modifier.height(34.dp)
                     ) {
                         Icon(
                             Icons.Rounded.ContentCopy,
                             contentDescription = "نسخ النتيجة",
-                            modifier = Modifier.size(14.dp)
+                            modifier = Modifier.size(15.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("نسخ", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold))
+                        Text("نسخ", style = MaterialTheme.typography.labelMedium)
                     }
 
+                    // Arrow button to reveal full equation explanation below
                     Surface(
                         onClick = onShowExplanation,
-                        shape = RoundedCornerShape(9.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f))
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 7.dp),
@@ -592,13 +595,13 @@ private fun FlushFullResultCard(
                             Text(
                                 text = "الشرح",
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = MaterialTheme.colorScheme.primary
                             )
                             Icon(
                                 imageVector = Icons.Rounded.KeyboardArrowDown,
                                 contentDescription = "عرض شرح المعادلة",
                                 tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(17.dp)
+                                modifier = Modifier.size(18.dp)
                             )
                         }
                     }
@@ -606,7 +609,7 @@ private fun FlushFullResultCard(
             }
 
             if (result.breakdown.isNotEmpty() || !result.warning.isNullOrBlank() || !result.note.isNullOrBlank()) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -629,20 +632,17 @@ private fun FlushFullResultCard(
                             Text(
                                 text = if (row.unit.isNotBlank()) "${row.value} ${row.unit}" else row.value,
                                 style = MaterialTheme.typography.bodySmall.copy(
-                                    fontWeight = if (row.isHighlighted) FontWeight.Bold else FontWeight.Medium,
-                                    fontFeatureSettings = "tnum"
+                                    fontWeight = if (row.isHighlighted) FontWeight.Bold else FontWeight.SemiBold
                                 ),
-                                color = if (row.isHighlighted) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurface
+                                color = if (row.isHighlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
 
                     if (!result.warning.isNullOrBlank()) {
                         Surface(
-                            shape = RoundedCornerShape(9.dp),
-                            color = MaterialTheme.colorScheme.errorContainer,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.25f))
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f)
                         ) {
                             Row(
                                 modifier = Modifier
@@ -674,7 +674,7 @@ private fun FlushFullResultCard(
                             Icon(
                                 Icons.Rounded.Info,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
                                 modifier = Modifier
                                     .padding(top = 2.dp)
                                     .size(14.dp)
@@ -683,7 +683,7 @@ private fun FlushFullResultCard(
                             Text(
                                 text = result.note,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
                             )
                         }
                     }
@@ -725,20 +725,19 @@ private fun ExplanationSheetContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(10.dp))
                 .padding(horizontal = 12.dp, vertical = 12.dp),
             contentAlignment = Alignment.Center
         ) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Text(
                     text = formula.equationDisplay,
-                    style = MaterialTheme.typography.bodySmall.copy(
+                    style = MaterialTheme.typography.bodyMedium.copy(
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.SemiBold
                     ),
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center
                 )
             }
@@ -754,7 +753,7 @@ private fun ExplanationSheetContent(
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = "معنى الرموز والمتغيرات:",
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 formula.variables.forEach { (symbol, meaning) ->
@@ -780,13 +779,13 @@ private fun ExplanationSheetContent(
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = "خطوات الحساب على أرقامك الحالية:",
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 stepByStep.forEachIndexed { idx, step ->
                     Text(
                         text = "${idx + 1}. $step",
-                        style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -796,8 +795,7 @@ private fun ExplanationSheetContent(
         if (formula.practicalTip.isNotBlank()) {
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.25f))
+                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f)
             ) {
                 Row(
                     modifier = Modifier
@@ -817,7 +815,7 @@ private fun ExplanationSheetContent(
                     Column {
                         Text(
                             text = "نصيحة صنايعي",
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                            style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                         Spacer(modifier = Modifier.height(2.dp))

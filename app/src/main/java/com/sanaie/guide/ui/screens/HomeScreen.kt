@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -25,12 +24,19 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.SystemUpdate
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -42,13 +48,13 @@ import androidx.compose.ui.unit.dp
 import com.sanaie.guide.data.FormulaCatalog
 import com.sanaie.guide.data.TradeCategory
 import com.sanaie.guide.ui.components.FormulaListItem
-import com.sanaie.guide.ui.components.HeaderIconButton
 import com.sanaie.guide.ui.components.SimpleSearchBar
 
 private const val TAB_ALL = 0
 private const val TAB_FAVORITES = 1
 private const val TAB_RECENT = 2
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     listState: LazyListState,
@@ -86,52 +92,49 @@ fun HomeScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            // Seamless Antigravity-style header with subtle hairline divider
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.background)
-                    .statusBarsPadding()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                title = {
+                    Column {
                         Text(
                             text = "دليل الصنايعي والمهندس",
                             style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            color = MaterialTheme.colorScheme.onPrimary
                         )
                         Text(
-                            text = "${FormulaCatalog.trades.size} قسم  •  ${FormulaCatalog.allFormulas.size} معادلة جاهزة",
-                            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = "${FormulaCatalog.trades.size} قسم • ${FormulaCatalog.allFormulas.size} معادلة جاهزة للحساب",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        HeaderIconButton(
-                            icon = Icons.Rounded.SystemUpdate,
-                            contentDescription = "التحديثات",
-                            onClick = onOpenUpdates,
-                            showBadge = hasUpdateBadge,
-                            tint = if (hasUpdateBadge) MaterialTheme.colorScheme.secondary
-                            else MaterialTheme.colorScheme.onSurface
-                        )
-                        HeaderIconButton(
-                            icon = if (darkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                            contentDescription = "تبديل المظهر",
-                            onClick = onToggleTheme
+                },
+                actions = {
+                    IconButton(onClick = onOpenUpdates) {
+                        BadgedBox(
+                            badge = {
+                                if (hasUpdateBadge) {
+                                    Badge(containerColor = MaterialTheme.colorScheme.secondary)
+                                }
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.SystemUpdate,
+                                contentDescription = "التحديثات"
+                            )
+                        }
+                    }
+                    IconButton(onClick = onToggleTheme) {
+                        Icon(
+                            imageVector = if (darkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                            contentDescription = "تبديل المظهر"
                         )
                     }
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-            }
+            )
         }
     ) { padding ->
         LazyColumn(
@@ -139,14 +142,14 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-            contentPadding = PaddingValues(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item(key = "search_bar", contentType = "search") {
                 SimpleSearchBar(
                     query = searchQuery,
                     onQueryChange = onSearchQueryChange,
-                    placeholder = "ابحث: خازوق، سلك، طوب، عزم، دهان..."
+                    placeholder = "ابحث عن أي معادلة (عزم، كانات، تربة، سلك، طوب...)"
                 )
             }
 
@@ -154,16 +157,16 @@ fun HomeScreen(
                 item(key = "search_header", contentType = "header") {
                     Text(
                         text = "نتائج البحث (${searchResults.size})",
-                        style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                        style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 2.dp)
+                        modifier = Modifier.padding(top = 4.dp)
                     )
                 }
                 if (searchResults.isEmpty()) {
                     item(key = "search_empty", contentType = "empty") {
                         EmptyStateCard(
                             title = "مفيش معادلة مطابقة لبحثك",
-                            subtitle = "جرّب كلمة أبسط زي: خازوق، عزم، كانات، خرسانة، سلك، دهان."
+                            subtitle = "جرّب كلمة أبسط زي: عزم، كانات، خرسانة، مساحة، سلك، دهان، أو خزان."
                         )
                     }
                 } else {
@@ -183,41 +186,52 @@ fun HomeScreen(
                     }
                 }
             } else {
-                // Sleek segmented tab strip (zero bulky Material FilterChip chrome)
                 item(key = "tabs", contentType = "tabs") {
-                    Surface(
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            SegmentTab(
-                                label = "الكل",
-                                selected = selectedTabIndex == TAB_ALL,
-                                onClick = { onSelectTabIndex(TAB_ALL) },
-                                modifier = Modifier.weight(1f)
+                        FilterChip(
+                            selected = selectedTabIndex == TAB_ALL,
+                            onClick = { onSelectTabIndex(TAB_ALL) },
+                            label = { Text("الكل") },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
                             )
-                            SegmentTab(
-                                label = "المفضلة (${favoriteIds.size})",
-                                icon = Icons.Rounded.Star,
-                                selected = selectedTabIndex == TAB_FAVORITES,
-                                onClick = { onSelectTabIndex(TAB_FAVORITES) },
-                                modifier = Modifier.weight(1f)
+                        )
+                        FilterChip(
+                            selected = selectedTabIndex == TAB_FAVORITES,
+                            onClick = { onSelectTabIndex(TAB_FAVORITES) },
+                            label = { Text("المفضلة (${favoriteIds.size})") },
+                            leadingIcon = {
+                                Icon(
+                                    Icons.Rounded.Star,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
                             )
-                            SegmentTab(
-                                label = "الأخيرة",
-                                icon = Icons.Rounded.History,
-                                selected = selectedTabIndex == TAB_RECENT,
-                                onClick = { onSelectTabIndex(TAB_RECENT) },
-                                modifier = Modifier.weight(1f)
+                        )
+                        FilterChip(
+                            selected = selectedTabIndex == TAB_RECENT,
+                            onClick = { onSelectTabIndex(TAB_RECENT) },
+                            label = { Text("الأخيرة") },
+                            leadingIcon = {
+                                Icon(
+                                    Icons.Rounded.History,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
                             )
-                        }
+                        )
                     }
                 }
 
@@ -226,8 +240,7 @@ fun HomeScreen(
                         item(key = "sec_craft", contentType = "header") {
                             SectionTitle(
                                 title = "المهن والحرف الفنية",
-                                badge = "${FormulaCatalog.craftsmanFormulaCount} معادلة",
-                                modifier = Modifier.padding(top = 4.dp)
+                                badge = "${FormulaCatalog.craftsmanFormulaCount} معادلة"
                             )
                         }
                         items(
@@ -242,7 +255,7 @@ fun HomeScreen(
                             SectionTitle(
                                 title = "مراحل الإنشاء والهندسة المدنية",
                                 badge = "${FormulaCatalog.engineeringFormulaCount} معادلة",
-                                modifier = Modifier.padding(top = 8.dp)
+                                modifier = Modifier.padding(top = 6.dp)
                             )
                         }
                         items(
@@ -308,52 +321,7 @@ fun HomeScreen(
                 }
             }
 
-            item(key = "bottom_spacer") { Spacer(modifier = Modifier.height(18.dp)) }
-        }
-    }
-}
-
-@Composable
-private fun SegmentTab(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    icon: androidx.compose.ui.graphics.vector.ImageVector? = null
-) {
-    Surface(
-        modifier = modifier
-            .height(34.dp)
-            .clip(RoundedCornerShape(9.dp))
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(9.dp),
-        color = if (selected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,
-        border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null
-    ) {
-        Row(
-            modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (icon != null) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(14.dp)
-                )
-                Spacer(modifier = Modifier.size(4.dp))
-            }
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    fontFeatureSettings = "tnum"
-                ),
-                color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            item(key = "bottom_spacer") { Spacer(modifier = Modifier.height(12.dp)) }
         }
     }
 }
@@ -365,23 +333,18 @@ private fun SectionTitle(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 2.dp),
+        modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onBackground
         )
         Text(
             text = badge,
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontWeight = FontWeight.Medium,
-                fontFeatureSettings = "tnum"
-            ),
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary
         )
     }
@@ -394,7 +357,7 @@ private fun TradePairRow(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         pair.forEach { trade ->
             TradeGridCard(
@@ -417,20 +380,20 @@ private fun TradeGridCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = trade.accentColor
 
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp)
+                .padding(14.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -439,53 +402,50 @@ private fun TradeGridCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(38.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(accent.copy(alpha = 0.11f)),
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(accent.copy(alpha = 0.14f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = trade.icon,
                         contentDescription = null,
                         tint = accent,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                 }
 
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(20.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .padding(horizontal = 7.dp, vertical = 2.dp)
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
                     Text(
-                        text = "$formulaCount",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontFeatureSettings = "tnum"
-                        ),
+                        text = "$formulaCount معادلات",
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Text(
                 text = trade.name,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
 
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             Text(
                 text = trade.subtitle,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
         }
@@ -496,7 +456,7 @@ private fun TradeGridCard(
 private fun EmptyStateCard(title: String, subtitle: String) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
@@ -506,7 +466,7 @@ private fun EmptyStateCard(title: String, subtitle: String) {
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(6.dp))
